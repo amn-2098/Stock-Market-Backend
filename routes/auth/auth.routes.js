@@ -5,7 +5,7 @@ const {
   loginWithMobile,
   sendOtp,
 } = require("../../controllers/auth/auth.controller");
-const { registerUserInfo } = require("../../controllers/userInfo/UserInfo");
+const { registerUserInfo } = require("../../controllers/userInfo/userInfo");
 
 const router = express.Router();
 

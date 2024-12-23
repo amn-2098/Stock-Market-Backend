@@ -20,6 +20,9 @@ app.use(
 app.use(express.json());
 mongoConnect();
 
+app.use("/health", (req, res) => {
+  res.send("Working");
+});
 app.use("/api/auth", authRoutes);
 app.use("/api/location", locationRoutes);
 app.use("/api/category", categoryRoutes);
