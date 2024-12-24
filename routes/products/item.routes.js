@@ -1,22 +1,20 @@
 const express = require('express');
-const multer = require('multer');
 const router = express.Router();
+const asyncHandler = require("express-async-handler");
 const itemController = require('../../controllers/products/item.controller');
 
-// // Multer setup for file uploads
-// const storage = multer.diskStorage({
-//   destination: './uploads/',
-//   filename: (req, file, cb) => cb(null, Date.now() + '_' + file.originalname),
-// });
-// const upload = multer({ storage });
+router
+  .route("/")
+  .get(asyncHandler(itemController.getItems)) // Get all items
+  .post(asyncHandler(itemController.createItem)); // Create an item
 
-// // Routes
-// router.post('/add', upload.single('image'), itemController.createItem);
-// router.get('/', itemController.getItems);
+router
+  .route("/:itemId")
+  .patch(asyncHandler(itemController.updateItem)) // Update an item
+  .delete(asyncHandler(itemController.deleteItem)); // Soft delete an item
 
-// module.exports = router;
-
-router.post('/add', itemController.createItem);
-router.get('/', itemController.getItems);
+router
+  .route("/:itemId/toggle-status")
+  .patch(asyncHandler(itemController.toggleItemStatus)); 
 
 module.exports = router;

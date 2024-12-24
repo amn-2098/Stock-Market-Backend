@@ -21,8 +21,19 @@ const ItemSchema = new mongoose.Schema({
     ref: "Category",
     required: true,
   },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  isDeleted: {
+    type: Boolean,
+    default: false,
+  },
   item_name: { type: String, required: true },
   supplier_name: { type: String },
+}, {
+  timestamps: true,
+  collection: "items",
 });
 
 module.exports = mongoose.model("Item", ItemSchema);
