@@ -16,7 +16,7 @@ const ItemSchema = new mongoose.Schema({
     ref: "City",
     required: true,
   },
-  category_name: {
+  category_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Category",
     required: true,

@@ -4,23 +4,40 @@ const router = Router();
 const RegionController = require("../../controllers/location/location.controller");
 
 router
-	.route("/countries")
-	.get(asyncHandler(RegionController.getCountries))
-	.post(asyncHandler(RegionController.syncCountries));
+  .route("/countries")
+  .get(asyncHandler(RegionController.getCountries)) // Get all countries
+  .post(asyncHandler(RegionController.syncCountries)); // Sync countries
 
 router
-	.route("/countries/states")
-	.post(asyncHandler(RegionController.syncStates));
+  .route("/countries/:countryId")
+  .patch(asyncHandler(RegionController.toggleCountryActiveStatus));
+
+// States Routes
+router
+  .route("/countries/states")
+  .post(asyncHandler(RegionController.syncStates)); // Sync states
 
 router
-	.route("/:countryId/states")
-	.get(asyncHandler(RegionController.getStates));
+  .route("/:countryId/states")
+  .get(asyncHandler(RegionController.getStates)) // Get all states of a country
+  .post(asyncHandler(RegionController.createState)); // Create a new state
 
 router
-	.route("/countries/states/cities")
-	.post(asyncHandler(RegionController.syncCities));
+  .route("/states/:stateId")
+  .patch(asyncHandler(RegionController.toggleStateActiveStatus)); // Toggle state active status
+
+// Cities Routes
 router
-	.route("/:countryId/:stateId/cities")
-	.get(asyncHandler(RegionController.getCities));
+  .route("/countries/states/cities")
+  .post(asyncHandler(RegionController.syncCities)); // Sync cities
+
+router
+  .route("/:countryId/:stateId/cities")
+  .get(asyncHandler(RegionController.getCities)) // Get all cities of a state
+  .post(asyncHandler(RegionController.createCity)); // Create a new city
+
+router
+  .route("/cities/:cityId")
+  .patch(asyncHandler(RegionController.toggleCityActiveStatus)); // Toggle city active status
 
 module.exports = router;
