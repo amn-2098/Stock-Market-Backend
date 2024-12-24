@@ -1,5 +1,5 @@
-const UserInfo = require("../../modules/userInfo/userInfo");
-const User = require("../../modules/auth/user");
+const UserInfo = require("../../modles/userInfo/userInfo");
+const User = require("../../modles/auth/user");
 
 exports.registerUserInfo = async (req, res) => {
   const {

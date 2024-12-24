@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const User = require("../../modules/auth/user");
-const Otp = require("../../modules/auth/otp");
+const User = require("../../modles/auth/user");
+const Otp = require("../../modles/auth/otp");
 const axios = require("axios");
 
 // Register
