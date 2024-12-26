@@ -45,6 +45,8 @@ exports.createItem = async (req, res) => {
 
     // Create a Price entry for the new Item
     const price = new Price({
+      category_id,
+      item_id:item._id,
       city_id,
       price: 0, // Default price
       change: 0, // Default change

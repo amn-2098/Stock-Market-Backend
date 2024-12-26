@@ -160,7 +160,7 @@ exports.createCountry = async (req, res) => {
 
     // Check if country with the same name already exists
     const countryExists = await CountryModel.findOne({
-      name: name.trim(),
+      name: name?.trim(),
       isDeleted: false,
     });
     if (countryExists) {
@@ -199,7 +199,7 @@ exports.createState = async (req, res) => {
 
     // Check if state with the same name exists in the same country
     const stateExists = await StateModel.findOne({
-      name: name.trim(),
+      name: name?.trim(),
       countryId,
       isDeleted: false,
     });
@@ -237,7 +237,7 @@ exports.createCity = async (req, res) => {
     }
     // Check if city with the same name exists in the same state and country
     const cityExists = await CityModel.findOne({
-      name: name.trim(),
+      name: name?.trim(),
       countryId,
       stateId,
       isDeleted: false,

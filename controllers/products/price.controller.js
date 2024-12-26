@@ -1,0 +1,170 @@
+const Price = require("../../modles/price/price.modal");
+
+// Create Price
+exports.createPrice = async (req, res) => {
+  const {
+    city_id,
+    item_id,
+    price,
+    change,
+    gstTax,
+    forex,
+    delivery,
+    size,
+    grade,
+    unit,
+    sentiment,
+  } = req.body;
+
+  try {
+    // Validate required fields
+    if (
+      !city_id ||
+      price == null ||
+      !item_id ||
+      change == null ||
+      gstTax == null ||
+      !unit
+    ) {
+      return res.status(400).json({ message: "Required Input Missing!" });
+    }
+
+    // Create the Price entry
+    const newPrice = new Price({
+      city_id,
+      item_id,
+      price,
+      change,
+      gstTax,
+      forex,
+      delivery,
+      size,
+      grade,
+      unit,
+      sentiment,
+    });
+
+    await newPrice.save();
+    res
+      .status(201)
+      .json({ message: "Price created successfully", price: newPrice });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// Get Prices
+exports.getPrices = async (req, res) => {
+  try {
+    const { city_id } = req.query; // Filter by city_id if provided
+
+    const query = city_id
+      ? { city_id, isDeleted: false }
+      : { isDeleted: false };
+    const prices = await Price.find(query).populate("city_id", "name");
+    console.log(prices);
+    res.status(200).json(prices);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// Update Price
+exports.updatePrice = async (req, res) => {
+  const { priceId } = req.params;
+  const {
+    price,
+    change,
+    gstTax,
+    forex,
+    delivery,
+    size,
+    grade,
+    unit,
+    sentiment,
+  } = req.body;
+
+  try {
+    // Validate required fields
+    if (
+      !priceId ||
+      price == null ||
+      change == null ||
+      gstTax == null ||
+      !unit
+    ) {
+      return res.status(400).json({ message: "Required Input Missing!" });
+    }
+
+    const updatedPrice = await Price.findByIdAndUpdate(
+      priceId,
+      {
+        price,
+        change,
+        gstTax,
+        forex,
+        delivery,
+        size,
+        grade,
+        unit,
+        sentiment,
+      },
+      { new: true }
+    );
+
+    if (!updatedPrice) {
+      return res.status(404).json({ message: "Price not found!" });
+    }
+
+    res
+      .status(200)
+      .json({ message: "Price updated successfully", price: updatedPrice });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// Delete Price (Soft Delete)
+exports.deletePrice = async (req, res) => {
+  const { priceId } = req.params;
+
+  try {
+    const deletedPrice = await Price.findByIdAndUpdate(
+      priceId,
+      { isDeleted: true },
+      { new: true }
+    );
+
+    if (!deletedPrice) {
+      return res.status(404).json({ message: "Price not found!" });
+    }
+
+    res
+      .status(200)
+      .json({ message: "Price deleted successfully", price: deletedPrice });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+// Toggle Active Status
+exports.togglePriceStatus = async (req, res) => {
+  const { priceId } = req.params;
+
+  try {
+    const price = await Price.findById(priceId);
+
+    if (!price) {
+      return res.status(404).json({ message: "Price not found!" });
+    }
+
+    price.isActive = !price.isActive;
+    await price.save();
+
+    res
+      .status(200)
+      .json({ message: "Price status toggled successfully", price });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
