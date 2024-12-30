@@ -1,22 +1,24 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const newsVideoController = require('../../controllers/newsAndModal/newsAndVideo.controller');
-const upload = require("../../uploads/upload");
-
+const asyncHandler = require("express-async-handler");
+const newsVideoController = require("../../controllers/newsAndModal/newsAndVideo.controller");
 
 // Get all news/videos
-router.get('/', newsVideoController.getNewsVideos);
+router.get("/", newsVideoController.getNewsVideos);
 
 // Get a single news/video by ID
-router.get('/:id', newsVideoController.getNewsVideoById);
+router.get("/:id", newsVideoController.getNewsVideoById);
 
 // Create a new news/video entry
-router.post('/', newsVideoController.createNewsVideo);
+router.post("/", newsVideoController.createNewsVideo);
 
 // Update a news/video entry
-router.patch('/:id', upload,newsVideoController.updateNewsVideo);
+router
+  .route("/:newsId")
+  .patch(newsVideoController.updateNewsVideo)
+  .delete(newsVideoController.deleteNewsVideo); // Delete a news/video entry
 
-// Delete a news/video entry
-router.delete('/:id', newsVideoController.deleteNewsVideo);
-
+router
+  .route("/:newsId/toggle-status")
+  .patch(asyncHandler(newsVideoController.toggleNewsVideoStatus)); // Toggle price status
 module.exports = router;
