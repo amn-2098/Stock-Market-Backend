@@ -7,7 +7,6 @@ const mongoose = require("mongoose");
 
 exports.getCountries = async (req, res) => {
   const countries = await CountryModel.find({
-    isActive: true,
     isDeleted: false,
     name: "India",
   });
@@ -35,7 +34,6 @@ exports.getStates = async (req, res) => {
 
   const states = await StateModel.find({
     countryId,
-    isActive: true,
     isDeleted: false,
   });
 
@@ -75,7 +73,6 @@ exports.getCities = async (req, res) => {
   const cities = await CityModel.find({
     countryId,
     stateId,
-    isActive: true,
     isDeleted: false,
   });
   return res.status(200).json({ country, state, cities });
