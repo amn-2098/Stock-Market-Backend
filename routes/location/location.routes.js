@@ -6,8 +6,8 @@ const RegionController = require("../../controllers/location/location.controller
 router
   .route("/countries")
   .get(asyncHandler(RegionController.getCountries)) // Get all countries
-  .post(asyncHandler(RegionController.syncCountries)); // Sync countries
-
+  .post(asyncHandler(RegionController.syncCountries)) // Sync countries
+  .put(asyncHandler(RegionController.createCountry));// Create Country
 router
   .route("/countries/:countryId")
   .patch(asyncHandler(RegionController.toggleCountryActiveStatus));

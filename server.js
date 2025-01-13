@@ -9,7 +9,8 @@ const categoryRoutes = require("./routes/products/category.routes");
 const itemRoutes = require("./routes/products/item.routes");
 const priceRoutes = require("./routes/products/price.routes");
 const newsRoutes = require("./routes/newsAndVideo/newsAndVideo.routes");
-
+const manufactureRoutes = require("./routes/supplier-brand/manufacture.routes");
+const supplierRoutes = require("./routes/supplier-brand/supplier.routes");
 
 const app = express();
 
@@ -33,6 +34,8 @@ app.use("/api/category", categoryRoutes);
 app.use("/api/item", itemRoutes);
 app.use("/api/price", priceRoutes);
 app.use("/api/news", newsRoutes);
+app.use("/api/manufacture", manufactureRoutes);
+app.use("/api/supplier", supplierRoutes);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const PORT = process.env.PORT || 5500;

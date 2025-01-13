@@ -30,7 +30,7 @@ const ItemSchema = new mongoose.Schema({
     default: false,
   },
   item_name: { type: String, required: true },
-  supplier_name: { type: String },
+  sub_item: { type: Array },
 }, {
   timestamps: true,
   collection: "items",

@@ -9,7 +9,7 @@ exports.createItem = async (req, res) => {
     city_id,
     category_id,
     item_name,
-    supplier_name,
+    sub_item,
   } = req.body;
 
   try {
@@ -39,7 +39,7 @@ exports.createItem = async (req, res) => {
       city_id,
       category_id,
       item_name,
-      supplier_name,
+      sub_item,
     });
     await item.save();
 

@@ -4,6 +4,7 @@ const userInfoSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   firstname: { type: String, required: true },
   lastname: { type: String, required: true },
+  mobileNumber: { type: Number },
   address: { type: String, required: true },
   companyName: { type: String, required: false },
   companyAddress: { type: String, required: false },
