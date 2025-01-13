@@ -79,24 +79,25 @@ exports.updateCategory = async (req, res) => {
   }
 };
 
-// Delete Category (Soft Delete)
+// Toggle deletion status for a category (Soft Delete)
 exports.deleteCategory = async (req, res) => {
   const { categoryId } = req.params;
 
   try {
-    const deletedCategory = await Category.findByIdAndUpdate(
-      categoryId,
-      { isDeleted: true },
-      { new: true }
-    );
-
-    if (!deletedCategory) {
+    // Find the category by its ID
+    const category = await Category.findById(categoryId);
+    if (!category) {
       return res.status(404).json({ message: "Category not found!" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Category deleted", category: deletedCategory });
+    // Toggle the isDeleted field
+    category.isDeleted = !category.isDeleted;
+    await category.save();
+
+    res.status(200).json({
+      message: "Category deletion status updated",
+      category: category,
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

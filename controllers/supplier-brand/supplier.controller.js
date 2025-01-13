@@ -117,24 +117,24 @@ exports.updateSupplier = async (req, res) => {
   }
 };
 
-// Delete Supplier (Soft Delete)
+// Toggle deletion status for a Supplier (Soft Delete)
 exports.deleteSupplier = async (req, res) => {
   const { supplierId } = req.params;
 
   try {
-    const deletedSupplier = await Supplier.findByIdAndUpdate(
-      supplierId,
-      { isDeleted: true },
-      { new: true }
-    );
+    const supplier = await Supplier.findById(supplierId);
 
-    if (!deletedSupplier) {
+    if (!supplier) {
       return res.status(404).json({ message: "Supplier not found!" });
     }
 
+    // Toggle the isDeleted field
+    supplier.isDeleted = !supplier.isDeleted;
+    await supplier.save();
+
     res.status(200).json({
-      message: "Supplier deleted successfully",
-      supplier: deletedSupplier,
+      message: "Supplier deletion status updated",
+      supplier,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

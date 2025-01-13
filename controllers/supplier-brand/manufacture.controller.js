@@ -118,24 +118,24 @@ exports.updateManufacturer = async (req, res) => {
   }
 };
 
-// Delete Manufacturer (Soft Delete)
+// Toggle deletion status for a Manufacturer (Soft Delete)
 exports.deleteManufacturer = async (req, res) => {
   const { manufacturerId } = req.params;
 
   try {
-    const deletedManufacturer = await Manufacturer.findByIdAndUpdate(
-      manufacturerId,
-      { isDeleted: true },
-      { new: true }
-    );
+    const manufacturer = await Manufacturer.findById(manufacturerId);
 
-    if (!deletedManufacturer) {
+    if (!manufacturer) {
       return res.status(404).json({ message: "Manufacturer not found!" });
     }
 
+    // Toggle the isDeleted field
+    manufacturer.isDeleted = !manufacturer.isDeleted;
+    await manufacturer.save();
+
     res.status(200).json({
-      message: "Manufacturer deleted successfully",
-      manufacturer: deletedManufacturer,
+      message: "Manufacturer deletion status updated",
+      manufacturer,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

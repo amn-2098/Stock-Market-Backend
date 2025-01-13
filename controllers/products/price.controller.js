@@ -124,24 +124,22 @@ exports.updatePrice = async (req, res) => {
   }
 };
 
-// Delete Price (Soft Delete)
+// Toggle deletion status for a Price (Soft Delete)
 exports.deletePrice = async (req, res) => {
   const { priceId } = req.params;
 
   try {
-    const deletedPrice = await Price.findByIdAndUpdate(
-      priceId,
-      { isDeleted: true },
-      { new: true }
-    );
+    const price = await Price.findById(priceId);
 
-    if (!deletedPrice) {
+    if (!price) {
       return res.status(404).json({ message: "Price not found!" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Price deleted successfully", price: deletedPrice });
+    // Toggle the isDeleted field
+    price.isDeleted = !price.isDeleted;
+    await price.save();
+
+    res.status(200).json({ message: "Price deletion status updated", price });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

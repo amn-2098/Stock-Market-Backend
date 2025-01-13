@@ -7,10 +7,16 @@ router
   .route("/countries")
   .get(asyncHandler(RegionController.getCountries)) // Get all countries
   .post(asyncHandler(RegionController.syncCountries)) // Sync countries
-  .put(asyncHandler(RegionController.createCountry));// Create Country
+  .put(asyncHandler(RegionController.createCountry)); // Create Country
+
 router
   .route("/countries/:countryId")
   .patch(asyncHandler(RegionController.toggleCountryActiveStatus));
+
+// Delete route to update country's deletion status
+router
+  .route("/countries/:countryId/delete")
+  .patch(asyncHandler(RegionController.deleteCountryStatus));
 
 // States Routes
 router
@@ -26,6 +32,11 @@ router
   .route("/states/:stateId")
   .patch(asyncHandler(RegionController.toggleStateActiveStatus)); // Toggle state active status
 
+// Delete route to update state's deletion status
+router
+  .route("/states/:stateId/delete")
+  .patch(asyncHandler(RegionController.deleteStateStatus));
+
 // Cities Routes
 router
   .route("/countries/states/cities")
@@ -39,5 +50,10 @@ router
 router
   .route("/cities/:cityId")
   .patch(asyncHandler(RegionController.toggleCityActiveStatus)); // Toggle city active status
+
+// Delete route to update city's deletion status
+router
+  .route("/cities/:cityId/delete")
+  .patch(asyncHandler(RegionController.deleteCityStatus));
 
 module.exports = router;

@@ -196,24 +196,27 @@ exports.toggleNewsVideoStatus = async (req, res) => {
   }
 };
 
-// Delete a news/video entry
+// Toggle deletion status for a news/video entry
 exports.deleteNewsVideo = async (req, res) => {
   const { newsId } = req.params;
 
   try {
-    const newsAndVideo = await NewsAndVideo.findByIdAndUpdate(
-      newsId,
-      { isDeleted: true },
-      { new: true }
-    );
-
+    // Find the document by newsId
+    const newsAndVideo = await NewsAndVideo.findById(newsId);
     if (!newsAndVideo) {
       return res.status(404).json({ message: "News not found!" });
     }
+    
+    // Toggle the isDeleted status
+    newsAndVideo.isDeleted = !newsAndVideo.isDeleted;
+    
+    // Save the updated document
+    await newsAndVideo.save();
 
-    res
-      .status(200)
-      .json({ message: "News deleted successfully", News: newsAndVideo });
+    res.status(200).json({
+      message: "News deletion status updated successfully",
+      News: newsAndVideo,
+    });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

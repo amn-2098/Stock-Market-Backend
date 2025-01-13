@@ -118,22 +118,22 @@ exports.updateItem = async (req, res) => {
   }
 };
 
-// Delete Item (Soft Delete)
+// Toggle deletion status for an Item (Soft Delete)
 exports.deleteItem = async (req, res) => {
   const { itemId } = req.params;
 
   try {
-    const deletedItem = await Item.findByIdAndUpdate(
-      itemId,
-      { isDeleted: true },
-      { new: true }
-    );
+    const item = await Item.findById(itemId);
 
-    if (!deletedItem) {
+    if (!item) {
       return res.status(404).json({ message: "Item not found!" });
     }
 
-    res.status(200).json({ message: "Item deleted", item: deletedItem });
+    // Toggle the isDeleted field
+    item.isDeleted = !item.isDeleted;
+    await item.save();
+
+    res.status(200).json({ message: "Item deletion status updated", item });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

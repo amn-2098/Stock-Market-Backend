@@ -324,3 +324,64 @@ exports.toggleCityActiveStatus = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
+exports.deleteCountryStatus = async (req, res) => {
+  try {
+    const { countryId } = req.params;
+    console.log(countryId, "countryId");
+
+    // Find the country by ID
+    const country = await CountryModel.findById(countryId);
+    if (!country) {
+      return res.status(404).json({ error: "Country not found" });
+    }
+
+    // Toggle the isDeleted status
+    country.isDeleted = !country.isDeleted;
+    await country.save();
+
+    res.status(200).json({ message: "Country deletion status updated", country });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+exports.deleteStateStatus = async (req, res) => {
+  try {
+    const { stateId } = req.params;
+
+    // Find the state by ID
+    const state = await StateModel.findById(stateId);
+    if (!state) {
+      return res.status(404).json({ error: "State not found" });
+    }
+
+    // Toggle the isDeleted status
+    state.isDeleted = !state.isDeleted;
+    await state.save();
+
+    res.status(200).json({ message: "State deletion status updated", state });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+exports.deleteCityStatus = async (req, res) => {
+  try {
+    const { cityId } = req.params;
+
+    // Find the city by ID
+    const city = await CityModel.findById(cityId);
+    if (!city) {
+      return res.status(404).json({ error: "City not found" });
+    }
+
+    // Toggle the isDeleted status
+    city.isDeleted = !city.isDeleted;
+    await city.save();
+
+    res.status(200).json({ message: "City deletion status updated", city });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
