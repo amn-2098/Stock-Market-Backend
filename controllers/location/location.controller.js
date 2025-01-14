@@ -8,7 +8,6 @@ const mongoose = require("mongoose");
 exports.getCountries = async (req, res) => {
   const countries = await CountryModel.find({
     isDeleted: false,
-    name: "India",
   });
   return res.status(200).json({ countries });
 };

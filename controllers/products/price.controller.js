@@ -69,7 +69,6 @@ exports.getPrices = async (req, res) => {
   }
 };
 
-// Update Price
 exports.updatePrice = async (req, res) => {
   const { priceId } = req.params;
   const {
@@ -96,29 +95,53 @@ exports.updatePrice = async (req, res) => {
       return res.status(400).json({ message: "Required Input Missing!" });
     }
 
-    const updatedPrice = await Price.findByIdAndUpdate(
-      priceId,
-      {
-        price,
-        change,
-        gstTax,
-        forex,
-        delivery,
-        size,
-        grade,
-        unit,
-        sentiment,
-      },
-      { new: true }
-    );
+    const existingPrice = await Price.findById(priceId);
 
-    if (!updatedPrice) {
+    if (!existingPrice) {
       return res.status(404).json({ message: "Price not found!" });
     }
 
-    res
-      .status(200)
-      .json({ message: "Price updated successfully", price: updatedPrice });
+    // Add the current price to the history before updating
+    existingPrice.history.push({
+      price: existingPrice.price,
+      change: existingPrice.change,
+      updatedAt: new Date(),
+    });
+
+    // Update the price
+    existingPrice.price = price;
+    existingPrice.change = change;
+    existingPrice.gstTax = gstTax;
+    existingPrice.forex = forex;
+    existingPrice.delivery = delivery;
+    existingPrice.size = size;
+    existingPrice.grade = grade;
+    existingPrice.unit = unit;
+    existingPrice.sentiment = sentiment;
+    existingPrice.lastUpdated = new Date();
+
+    await existingPrice.save();
+
+    res.status(200).json({
+      message: "Price updated successfully with history",
+      price: existingPrice,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+exports.getPriceHistory = async (req, res) => {
+  const { priceId } = req.params;
+
+  try {
+    const price = await Price.findById(priceId);
+
+    if (!price) {
+      return res.status(404).json({ message: "Price not found!" });
+    }
+
+    res.status(200).json({ history: price.history });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

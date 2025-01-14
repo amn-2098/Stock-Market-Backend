@@ -17,42 +17,42 @@ const priceSchema = new mongoose.Schema(
       required: true,
     },
     change: {
-      type: Number, // Positive or negative change in price
+      type: Number,
       required: true,
     },
     lastUpdated: {
       type: Date,
-      default: Date.now, // Automatically set the current date & time
+      default: Date.now,
     },
     gstTax: {
-      type: Number, // GST tax percentage or value
+      type: Number,
       required: true,
     },
     forex: {
-      type: String, // Store foreign exchange info
+      type: String,
       trim: true,
     },
     delivery: {
-      type: String, // Whether delivery is available or not
+      type: String,
       default: "",
     },
     size: {
-      type: String, // e.g., size of the product
+      type: String,
       trim: true,
     },
     grade: {
-      type: String, // e.g., product grade or quality
+      type: String,
       trim: true,
     },
     unit: {
-      type: String, // e.g., kg, liter, meter, etc.
+      type: String,
       trim: true,
       required: true,
     },
     sentiment: {
-      type: String, // e.g., positive, negative, neutral
+      type: String,
       trim: true,
-      enum: ["positive", "negative", "neutral"], // Restrict to specific values
+      enum: ["positive", "negative", "neutral"],
       default: "neutral",
     },
     isActive: {
@@ -63,6 +63,13 @@ const priceSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    history: [
+      {
+        price: Number,
+        change: Number,
+        updatedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,
