@@ -1,4 +1,4 @@
-const Manufacturer = require('../../modles/supplier-brand/manufacture.modal');
+const Manufacturer = require("../../modles/supplier-brand/manufacture.modal");
 
 // Create Manufacturer
 exports.createManufacturer = async (req, res) => {
@@ -8,6 +8,7 @@ exports.createManufacturer = async (req, res) => {
     emailId,
     brandName,
     itemName,
+    manufactureName,
     description,
     country,
     state,
@@ -22,6 +23,7 @@ exports.createManufacturer = async (req, res) => {
       !companyName ||
       !emailId ||
       !brandName ||
+      !manufactureName ||
       !itemName ||
       !country ||
       !state ||
@@ -36,6 +38,7 @@ exports.createManufacturer = async (req, res) => {
       emailId,
       brandName,
       itemName,
+      manufactureName,
       description,
       country,
       state,
@@ -69,18 +72,7 @@ exports.getManufacturers = async (req, res) => {
 // Update Manufacturer
 exports.updateManufacturer = async (req, res) => {
   const { manufacturerId } = req.params;
-  const {
-    mobileNo,
-    companyName,
-    emailId,
-    brandName,
-    itemName,
-    description,
-    country,
-    state,
-    city,
-    size,
-  } = req.body;
+  const update = req.body;
 
   try {
     // Validate required fields
@@ -90,18 +82,7 @@ exports.updateManufacturer = async (req, res) => {
 
     const updatedManufacturer = await Manufacturer.findByIdAndUpdate(
       manufacturerId,
-      {
-        mobileNo,
-        companyName,
-        emailId,
-        brandName,
-        itemName,
-        description,
-        country,
-        state,
-        city,
-        size,
-      },
+      update,
       { new: true }
     );
 

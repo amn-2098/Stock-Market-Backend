@@ -8,6 +8,7 @@ const ManufacturerSchema = new mongoose.Schema(
     emailId: { type: String, required: true, unique: true },
     brandName: { type: String, required: true },
     itemName: { type: String, required: true },
+    manufactureName: { type: String, required: true },
     description: { type: String },
     country: {
       type: mongoose.Schema.Types.ObjectId,
