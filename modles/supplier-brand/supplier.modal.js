@@ -10,6 +10,11 @@ const SupplierSchema = new mongoose.Schema(
       required: true,
     },
     address: { type: String, required: true },
+    country: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Country",
+      required: true,
+    },
     state: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "State",

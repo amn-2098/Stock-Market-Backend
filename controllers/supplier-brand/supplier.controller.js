@@ -7,6 +7,7 @@ exports.createSupplier = async (req, res) => {
     contactNumber,
     manufacturerName,
     address,
+    country,
     city,
     state,
     gstNo,
@@ -22,6 +23,7 @@ exports.createSupplier = async (req, res) => {
       !contactNumber ||
       !manufacturerName ||
       !address ||
+      !country ||
       !city ||
       !state ||
       !gstNo ||
@@ -38,6 +40,7 @@ exports.createSupplier = async (req, res) => {
       address,
       city,
       state,
+      country,
       gstNo,
       brandName,
       itemName,
@@ -47,7 +50,10 @@ exports.createSupplier = async (req, res) => {
     await newSupplier.save();
     res
       .status(201)
-      .json({ message: "Supplier created successfully", supplier: newSupplier });
+      .json({
+        message: "Supplier created successfully",
+        supplier: newSupplier,
+      });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -69,18 +75,7 @@ exports.getSuppliers = async (req, res) => {
 // Update Supplier
 exports.updateSupplier = async (req, res) => {
   const { supplierId } = req.params;
-  const {
-    supplierName,
-    contactNumber,
-    manufacturerName,
-    address,
-    city,
-    state,
-    gstNo,
-    brandName,
-    itemName,
-    description,
-  } = req.body;
+  const update = req.body;
 
   try {
     if (!supplierId) {
@@ -89,18 +84,7 @@ exports.updateSupplier = async (req, res) => {
 
     const updatedSupplier = await Supplier.findByIdAndUpdate(
       supplierId,
-      {
-        supplierName,
-        contactNumber,
-        manufacturerName,
-        address,
-        city,
-        state,
-        gstNo,
-        brandName,
-        itemName,
-        description,
-      },
+      update,
       { new: true }
     );
 
