@@ -1,7 +1,7 @@
 require("dotenv").config();
 const cors = require("cors");
 const express = require("express");
-const path = require('path');
+const path = require("path");
 const mongoConnect = require("./connectDB");
 const authRoutes = require("./routes/auth/auth.routes");
 const locationRoutes = require("./routes/location/location.routes");
@@ -11,13 +11,14 @@ const priceRoutes = require("./routes/products/price.routes");
 const newsRoutes = require("./routes/news-video/newsAndVideo.routes");
 const manufactureRoutes = require("./routes/supplier-manufacture/manufacture.routes");
 const supplierRoutes = require("./routes/supplier-manufacture/supplier.routes");
+const customerRoutes = require("./routes/customer/customer.routes");
 
 const app = express();
 
 app.use(
   cors({
     origin: "*", // Allow all origins; you can specify your frontend origin in production
-    methods: ["GET", "POST", "PUT", "DELETE","PATCH"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
@@ -36,7 +37,8 @@ app.use("/api/price", priceRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/supplier", supplierRoutes);
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use("/api/customer", customerRoutes);
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const PORT = process.env.PORT || 5500;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
