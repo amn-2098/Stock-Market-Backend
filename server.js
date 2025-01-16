@@ -8,9 +8,9 @@ const locationRoutes = require("./routes/location/location.routes");
 const categoryRoutes = require("./routes/products/category.routes");
 const itemRoutes = require("./routes/products/item.routes");
 const priceRoutes = require("./routes/products/price.routes");
-const newsRoutes = require("./routes/newsAndVideo/newsAndVideo.routes");
-const manufactureRoutes = require("./routes/supplier-brand/manufacture.routes");
-const supplierRoutes = require("./routes/supplier-brand/supplier.routes");
+const newsRoutes = require("./routes/news-video/newsAndVideo.routes");
+const manufactureRoutes = require("./routes/supplier-manufacture/manufacture.routes");
+const supplierRoutes = require("./routes/supplier-manufacture/supplier.routes");
 
 const app = express();
 

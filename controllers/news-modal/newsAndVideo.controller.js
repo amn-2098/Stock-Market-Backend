@@ -1,4 +1,4 @@
-const NewsAndVideo = require("../../modles/newsAndVideo/newsAndVideo.modal");
+const NewsAndVideo = require("../../modles/news-video/newsAndVideo.modal");
 const upload = require("../../uploads/upload");
 
 exports.createNewsVideo = async (req, res) => {

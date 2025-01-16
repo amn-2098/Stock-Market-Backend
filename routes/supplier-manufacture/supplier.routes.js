@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const asyncHandler = require("express-async-handler");
-const SupplierController = require("../../controllers/supplier-brand/supplier.controller")
+const SupplierController = require("../../controllers/supplier-manufacture/supplier.controller")
 
 const router = Router();
 

@@ -1,4 +1,4 @@
-const Supplier = require("../../modles/supplier-brand/supplier.modal");
+const Supplier = require("../../modles/supplier-manufacture/supplier.modal");
 
 // Create Supplier
 exports.createSupplier = async (req, res) => {

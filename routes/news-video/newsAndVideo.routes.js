@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
-const newsVideoController = require("../../controllers/newsAndModal/newsAndVideo.controller");
+const newsVideoController = require("../../controllers/news-modal/newsAndVideo.controller");
 
 // Get all news/videos
 router.get("/", newsVideoController.getNewsVideos);

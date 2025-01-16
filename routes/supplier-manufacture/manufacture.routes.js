@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
-const ManufacturerController = require("../../controllers/supplier-brand/manufacture.controller")
+const ManufacturerController = require("../../controllers/supplier-manufacture/manufacture.controller")
 
 router
   .route("/")
