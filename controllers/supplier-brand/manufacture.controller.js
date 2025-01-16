@@ -105,7 +105,7 @@ exports.deleteManufacturer = async (req, res) => {
 
   try {
     const manufacturer = await Manufacturer.findById(manufacturerId);
-
+console.log(manufacturer,"manufacturer")
     if (!manufacturer) {
       return res.status(404).json({ message: "Manufacturer not found!" });
     }

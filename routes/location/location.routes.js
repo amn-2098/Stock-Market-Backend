@@ -16,7 +16,7 @@ router
 // Delete route to update country's deletion status
 router
   .route("/countries/:countryId/delete")
-  .patch(asyncHandler(RegionController.deleteCountryStatus));
+  .delete(asyncHandler(RegionController.deleteCountryStatus));
 
 // States Routes
 router
@@ -35,7 +35,7 @@ router
 // Delete route to update state's deletion status
 router
   .route("/states/:stateId/delete")
-  .patch(asyncHandler(RegionController.deleteStateStatus));
+  .delete(asyncHandler(RegionController.deleteStateStatus));
 
 // Cities Routes
 router
@@ -54,6 +54,6 @@ router
 // Delete route to update city's deletion status
 router
   .route("/cities/:cityId/delete")
-  .patch(asyncHandler(RegionController.deleteCityStatus));
+  .delete(asyncHandler(RegionController.deleteCityStatus));
 
 module.exports = router;
