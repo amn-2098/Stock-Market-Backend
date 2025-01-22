@@ -62,7 +62,10 @@ exports.getManufacturers = async (req, res) => {
     const { city } = req.query; // Filter by city if provided
     const query = city ? { city, isDeleted: false } : { isDeleted: false };
 
-    const manufacturers = await Manufacturer.find(query);
+    const manufacturers = await Manufacturer.find(query)
+      .populate("country_id", "name")
+      .populate("state_id", "name")
+      .populate("city_id", "name");
     res.status(200).json(manufacturers);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -105,7 +108,7 @@ exports.deleteManufacturer = async (req, res) => {
 
   try {
     const manufacturer = await Manufacturer.findById(manufacturerId);
-console.log(manufacturer,"manufacturer")
+    console.log(manufacturer, "manufacturer");
     if (!manufacturer) {
       return res.status(404).json({ message: "Manufacturer not found!" });
     }

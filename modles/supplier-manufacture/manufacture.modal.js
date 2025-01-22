@@ -10,17 +10,17 @@ const ManufacturerSchema = new mongoose.Schema(
     itemName: { type: String, required: true },
     manufactureName: { type: String, required: true },
     description: { type: String },
-    country: {
+    country_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Country",
       required: true,
     },
-    state: {
+    state_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "State",
       required: true,
     },
-    city: {
+    city_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "City",
       required: true,
