@@ -48,12 +48,10 @@ exports.createSupplier = async (req, res) => {
     });
 
     await newSupplier.save();
-    res
-      .status(201)
-      .json({
-        message: "Supplier created successfully",
-        supplier: newSupplier,
-      });
+    res.status(201).json({
+      message: "Supplier created successfully",
+      supplier: newSupplier,
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -65,7 +63,12 @@ exports.getSuppliers = async (req, res) => {
     const { city } = req.query; // Filter by city if provided
     const query = city ? { city, isDeleted: false } : { isDeleted: false };
 
-    const suppliers = await Supplier.find(query);
+    const suppliers = await Supplier.find(query)
+      .populate("manufacturerName", "manufactureName")
+      .populate("itemName", "item_name")
+      .populate("country_id", "name")
+      .populate("state_id", "name")
+      .populate("city_id", "name");
     res.status(200).json(suppliers);
   } catch (err) {
     res.status(500).json({ error: err.message });
