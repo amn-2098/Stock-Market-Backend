@@ -11,31 +11,6 @@ const storage = multer.diskStorage({
   },
 });
 
-// const upload = multer({
-//   storage,
-//   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
-//   fileFilter: (req, file, cb) => {
-//     const fileTypes = /jpeg|jpg|png|mp4|mov|avi/;
-//     const extname = fileTypes.test(path.extname(file.originalname).toLowerCase());
-//     const mimetype = fileTypes.test(file.mimetype);
-//     console.log('File Details:', {
-//       originalname: file.originalname,
-//       mimetype: file.mimetype,
-//       extname: path.extname(file.originalname).toLowerCase()
-//   });
-//     if (mimetype && extname) {
-//       return cb(null, true);
-//     } else {
-//       cb(new Error('File type not supported!'));
-//     }
-//   },
-// }).fields([
-//   { name: 'image', maxCount: 1 },
-//   { name: 'video', maxCount: 1 },
-// ]);
-
-// module.exports = upload;
-
 const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
