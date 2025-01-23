@@ -10,17 +10,17 @@ const SupplierSchema = new mongoose.Schema(
       required: true,
     },
     address: { type: String, required: true },
-    country: {
+    country_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Country",
       required: true,
     },
-    state: {
+    state_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "State",
       required: true,
     },
-    city: {
+    city_id: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "City",
       required: true,
