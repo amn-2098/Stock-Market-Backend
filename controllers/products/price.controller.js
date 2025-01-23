@@ -136,7 +136,7 @@ exports.getPriceHistory = async (req, res) => {
   const { priceId } = req.params;
 
   try {
-    const price = await Price.findById(priceId);
+    const price = await Price.findById(priceId).sort({ createdAt: -1 });
 
     if (!price) {
       return res.status(404).json({ message: "Price not found!" });

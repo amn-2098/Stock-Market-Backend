@@ -3,14 +3,8 @@ const Price = require("../../modles/price/price.modal"); // Adjust the path as n
 
 // Create Item
 exports.createItem = async (req, res) => {
-  const {
-    country_id,
-    state_id,
-    city_id,
-    category_id,
-    item_name,
-    sub_item,
-  } = req.body;
+  const { country_id, state_id, city_id, category_id, item_name, sub_item } =
+    req.body;
 
   try {
     // Validate required fields
@@ -46,7 +40,7 @@ exports.createItem = async (req, res) => {
     // Create a Price entry for the new Item
     const price = new Price({
       category_id,
-      item_id:item._id,
+      item_id: item._id,
       city_id,
       price: 0, // Default price
       change: 0, // Default change
@@ -80,6 +74,7 @@ exports.getItems = async (req, res) => {
     console.log("first", query);
 
     const items = await Item.find(query)
+      .sort({ createdAt: -1 })
       .populate("country_id", "name")
       .populate("state_id", "name")
       .populate("city_id", "name")

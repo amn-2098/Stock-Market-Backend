@@ -39,7 +39,8 @@ exports.createCategory = async (req, res) => {
 // Get All Categories
 exports.getCategories = async (req, res) => {
   try {
-    const categories = await Category.find({isDeleted:false})
+    const categories = await Category.find({ isDeleted: false })
+      .sort({ createdAt: -1 })
       .populate("country_id", "name")
       .populate("state_id", "name") // Populate state name
       .populate("city_id", "name");

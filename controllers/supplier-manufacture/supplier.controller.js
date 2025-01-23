@@ -64,6 +64,7 @@ exports.getSuppliers = async (req, res) => {
     const query = city ? { city, isDeleted: false } : { isDeleted: false };
 
     const suppliers = await Supplier.find(query)
+      .sort({ createdAt: -1 })
       .populate("manufactureName", "manufactureName")
       .populate("itemName", "item_name")
       .populate("country_id", "name")
