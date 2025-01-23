@@ -5,11 +5,11 @@ exports.createSupplier = async (req, res) => {
   const {
     supplierName,
     contactNumber,
-    manufacturerName,
+    manufactureName,
     address,
-    country,
-    city,
-    state,
+    country_id,
+    city_id,
+    state_id,
     gstNo,
     brandName,
     itemName,
@@ -21,11 +21,11 @@ exports.createSupplier = async (req, res) => {
     if (
       !supplierName ||
       !contactNumber ||
-      !manufacturerName ||
+      !manufactureName ||
       !address ||
-      !country ||
-      !city ||
-      !state ||
+      !country_id ||
+      !city_id ||
+      !state_id ||
       !gstNo ||
       !brandName ||
       !itemName
@@ -36,11 +36,11 @@ exports.createSupplier = async (req, res) => {
     const newSupplier = new Supplier({
       supplierName,
       contactNumber,
-      manufacturerName,
+      manufactureName,
       address,
-      city,
-      state,
-      country,
+      city_id,
+      state_id,
+      country_id,
       gstNo,
       brandName,
       itemName,

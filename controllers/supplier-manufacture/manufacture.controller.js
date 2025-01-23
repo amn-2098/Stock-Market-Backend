@@ -10,9 +10,9 @@ exports.createManufacturer = async (req, res) => {
     itemName,
     manufactureName,
     description,
-    country,
-    state,
-    city,
+    country_id,
+    state_id,
+    city_id,
     size,
   } = req.body;
 
@@ -25,9 +25,9 @@ exports.createManufacturer = async (req, res) => {
       !brandName ||
       !manufactureName ||
       !itemName ||
-      !country ||
-      !state ||
-      !city
+      !country_id ||
+      !state_id ||
+      !city_id 
     ) {
       return res.status(400).json({ message: "Required Input Missing!" });
     }
@@ -40,9 +40,9 @@ exports.createManufacturer = async (req, res) => {
       itemName,
       manufactureName,
       description,
-      country,
-      state,
-      city,
+      country_id,
+      state_id,
+      city_id,
       size,
     });
 
