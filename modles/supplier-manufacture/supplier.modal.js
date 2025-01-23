@@ -4,7 +4,7 @@ const SupplierSchema = new mongoose.Schema(
   {
     supplierName: { type: String, required: true },
     contactNumber: { type: String, required: true },
-    manufacturerName: {
+    manufactureName: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Manufacturer",
       required: true,
