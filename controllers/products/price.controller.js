@@ -61,8 +61,9 @@ exports.getPrices = async (req, res) => {
     const query = city_id
       ? { city_id, isDeleted: false }
       : { isDeleted: false };
-    const prices = await Price.find(query).populate("city_id", "name");
-    console.log(prices);
+    const prices = await Price.find(query)
+      .populate("city_id", "name")
+      .populate("item_id", "item_name");
     res.status(200).json(prices);
   } catch (err) {
     res.status(400).json({ error: err.message });
