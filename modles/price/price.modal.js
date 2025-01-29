@@ -25,7 +25,7 @@ const priceSchema = new mongoose.Schema(
       default: Date.now,
     },
     gstTax: {
-      type: Number,
+      type: String,
       required: true,
     },
     forex: {

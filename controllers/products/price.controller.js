@@ -62,6 +62,7 @@ exports.getPrices = async (req, res) => {
       ? { city_id, isDeleted: false }
       : { isDeleted: false };
     const prices = await Price.find(query)
+      .sort({ createdAt: -1 })
       .populate("city_id", "name")
       .populate("item_id", "item_name");
     res.status(200).json(prices);
