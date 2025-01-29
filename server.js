@@ -12,6 +12,8 @@ const newsRoutes = require("./routes/news-video/newsAndVideo.routes");
 const manufactureRoutes = require("./routes/supplier-manufacture/manufacture.routes");
 const supplierRoutes = require("./routes/supplier-manufacture/supplier.routes");
 const customerRoutes = require("./routes/customer/customer.routes");
+const featureRoutes = require("./routes/access-control/feature.routes");
+const accessControlRoutes = require("./routes/access-control/access-control.routes");
 
 const app = express();
 
@@ -38,6 +40,8 @@ app.use("/api/news", newsRoutes);
 app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/supplier", supplierRoutes);
 app.use("/api/customer", customerRoutes);
+app.use('/api/feature', featureRoutes);
+app.use('/api/access-control', accessControlRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const PORT = process.env.PORT || 5500;

@@ -16,9 +16,11 @@ const userInfoSchema = new mongoose.Schema({
   mobile: {
     type: String,
   },
-  role: {
+  userType: {
     type: String,
     required: true,
+    enum: ["admin", "user"],
+    default: "user",
   },
 });
 
