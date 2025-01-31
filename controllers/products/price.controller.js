@@ -103,6 +103,10 @@ exports.updatePrice = async (req, res) => {
       return res.status(404).json({ message: "Price not found!" });
     }
 
+      // Calculate the change correctly
+      const previousPrice = existingPrice.price;
+      const changePrice = price - previousPrice; // New price minus old price
+  console.log(changePrice); 
     // Add the current price to the history before updating
     existingPrice.history.push({
       price: existingPrice.price,
@@ -111,8 +115,8 @@ exports.updatePrice = async (req, res) => {
     });
 
     // Update the price
-    existingPrice.change = existingPrice.price - price;
     existingPrice.price = price;
+    existingPrice.change = changePrice;
     existingPrice.gstTax = gstTax;
     existingPrice.forex = forex;
     existingPrice.delivery = delivery;
