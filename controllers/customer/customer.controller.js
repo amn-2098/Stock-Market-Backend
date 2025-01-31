@@ -26,7 +26,6 @@ exports.createCustomer = async (req, res) => {
       gstNo,
       referenceBy,
       joiningForm, // If joiningForm is a file, it's handled below
-
     } = req.body;
 
     let packages = [];
@@ -77,8 +76,7 @@ exports.createCustomer = async (req, res) => {
         ? `/uploads/${req.files.joiningForm[0].filename}`
         : null;
 
-        console.log(req.files); // Debugging log
-
+      console.log(req.files); // Debugging log
 
       // Create a new customer
       const customer = new Customer({
@@ -105,7 +103,9 @@ exports.createCustomer = async (req, res) => {
       });
 
       await customer.save();
-      res.status(201).json({ message: "Customer created successfully!", customer });
+      res
+        .status(201)
+        .json({ message: "Customer created successfully!", customer });
     } catch (err) {
       console.error("Error creating customer:", err); // Log error
       res.status(500).json({ error: err.message });
@@ -116,7 +116,9 @@ exports.createCustomer = async (req, res) => {
 // Get all customers
 exports.getAllCustomers = async (req, res) => {
   try {
-    const customers = await Customer.find({}).populate("city state country", "name");
+    const customers = await Customer.find({})
+      .populate("city state country", "name")
+      .sort({ createdAt: -1 });
     res.status(200).json(customers);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -127,7 +129,10 @@ exports.getAllCustomers = async (req, res) => {
 exports.getCustomerById = async (req, res) => {
   const { id } = req.params;
   try {
-    const customer = await Customer.findById(id).populate("city state country", "name");
+    const customer = await Customer.findById(id).populate(
+      "city state country",
+      "name"
+    );
     if (!customer) {
       return res.status(404).json({ message: "Customer not found!" });
     }
@@ -229,7 +234,9 @@ exports.deleteCustomer = async (req, res) => {
 
     customer.isDeleted = !customer.isDeleted;
     await customer.save();
-    res.status(200).json({ message: "Customer deletion status toggled!", customer });
+    res
+      .status(200)
+      .json({ message: "Customer deletion status toggled!", customer });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
