@@ -111,8 +111,8 @@ exports.updatePrice = async (req, res) => {
     });
 
     // Update the price
+    existingPrice.change = existingPrice.price - price;
     existingPrice.price = price;
-    existingPrice.change = change;
     existingPrice.gstTax = gstTax;
     existingPrice.forex = forex;
     existingPrice.delivery = delivery;
@@ -121,6 +121,7 @@ exports.updatePrice = async (req, res) => {
     existingPrice.unit = unit;
     existingPrice.sentiment = sentiment;
     existingPrice.lastUpdated = new Date();
+
 
     await existingPrice.save();
 
