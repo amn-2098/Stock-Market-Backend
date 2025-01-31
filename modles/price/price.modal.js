@@ -18,7 +18,6 @@ const priceSchema = new mongoose.Schema(
     },
     change: {
       type: Number,
-      required: true,
     },
     lastUpdated: {
       type: Date,

@@ -75,25 +75,17 @@ exports.updatePrice = async (req, res) => {
   const { priceId } = req.params;
   const {
     price,
-    change,
     gstTax,
     forex,
     delivery,
     size,
     grade,
     unit,
-    sentiment,
   } = req.body;
 
   try {
     // Validate required fields
-    if (
-      !priceId ||
-      price == null ||
-      change == null ||
-      gstTax == null ||
-      !unit
-    ) {
+    if (!priceId || price == null || gstTax == null || !unit) {
       return res.status(400).json({ message: "Required Input Missing!" });
     }
 
@@ -103,10 +95,19 @@ exports.updatePrice = async (req, res) => {
       return res.status(404).json({ message: "Price not found!" });
     }
 
-      // Calculate the change correctly
-      const previousPrice = existingPrice.price;
-      const changePrice = price - previousPrice; // New price minus old price
-  console.log(changePrice); 
+    // Calculate the change correctly
+    const previousPrice = existingPrice.price;
+    const changePrice = price - previousPrice; // New price minus old price
+
+   // Determine sentiment based on changePric
+    let sentiment = "neutral";
+    if (changePrice > 0) {
+      sentiment = "positive";
+    } else if (changePrice < 0) {
+      sentiment = "negative";
+    }
+
+
     // Add the current price to the history before updating
     existingPrice.history.push({
       price: existingPrice.price,
@@ -125,7 +126,6 @@ exports.updatePrice = async (req, res) => {
     existingPrice.unit = unit;
     existingPrice.sentiment = sentiment;
     existingPrice.lastUpdated = new Date();
-
 
     await existingPrice.save();
 
