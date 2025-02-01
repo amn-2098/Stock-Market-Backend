@@ -14,6 +14,7 @@ const supplierRoutes = require("./routes/supplier-manufacture/supplier.routes");
 const customerRoutes = require("./routes/customer/customer.routes");
 const featureRoutes = require("./routes/access-control/feature.routes");
 const accessControlRoutes = require("./routes/access-control/access-control.routes");
+const TemplateRotes = require("./routes/templates/templates.routes");
 
 const app = express();
 
@@ -40,9 +41,10 @@ app.use("/api/news", newsRoutes);
 app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/supplier", supplierRoutes);
 app.use("/api/customer", customerRoutes);
-app.use('/api/feature', featureRoutes);
-app.use('/api/access-control', accessControlRoutes);
+app.use("/api/feature", featureRoutes);
+app.use("/api/access-control", accessControlRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use("/api/templates", TemplateRotes);
 
 const PORT = process.env.PORT || 5500;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
