@@ -7,31 +7,36 @@ const City = require("../../modles/location/city.modal");
 
 exports.createTemplate = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, description } = req.body;
 
     // Validate input
     if (!title || !content) {
-      return res.status(400).json({ message: "Title and content are required" });
+      return res
+        .status(400)
+        .json({ message: "Title and content are required" });
     }
 
     // Check if the template with the same title already exists
     const existingTemplate = await Template.findOne({ title });
     if (existingTemplate) {
-      return res.status(409).json({ message: "A template with this title already exists" });
+      return res
+        .status(409)
+        .json({ message: "A template with this title already exists" });
     }
 
     // Create a new template
-    const newTemplate = new Template({ title, content });
+    const newTemplate = new Template({ title, content, description });
     await newTemplate.save();
 
     res.status(201).json({
       message: "Template saved successfully",
-      template: newTemplate
+      template: newTemplate,
     });
-
   } catch (error) {
     console.error("Error saving template:", error);
-    res.status(500).json({ message: "Internal Server Error", error: error.message });
+    res
+      .status(500)
+      .json({ message: "Internal Server Error", error: error.message });
   }
 };
 // Get all templates
@@ -101,80 +106,105 @@ exports.deleteTemplate = async (req, res) => {
 // Process a template and replace placeholders
 exports.processTemplate = async (req, res) => {
   try {
-      const { template } = req.body;
+    const { template, icons } = req.body;
 
-      if (!template || !Array.isArray(template)) {
-          return res.status(400).json({ message: "Template must be an array of strings" });
+    if (!template || !Array.isArray(template)) {
+      return res
+        .status(400)
+        .json({ message: "Template must be an array of strings" });
+    }
+
+    // Default icons
+    const defaultIcons = {
+      positive: "🔼",
+      negative: "🔽",
+      noChange: "⏸️",
+    };
+
+    // Merge user-provided icons with default ones
+    const iconSet = { ...defaultIcons, ...icons };
+
+    let parsedTemplates = [];
+
+    for (let temp of template) {
+      const matches = temp.match(/\$\{(.*?)\}/g) || [];
+      let itemName = null;
+      let staticCityName = null;
+
+      matches.forEach((match) => {
+        let key = match.replace("${", "").replace("}", "").trim();
+        if (key.toLowerCase() === "change") return;
+
+        if (!itemName) {
+          itemName = key;
+        } else {
+          staticCityName = key;
+        }
+      });
+
+      if (!itemName || !staticCityName) {
+        parsedTemplates.push({
+          template: temp,
+          error: "Item and static city name required",
+        });
+        continue;
       }
 
-      let parsedTemplates = [];
-
-      for (let temp of template) {
-          const matches = temp.match(/\$\{(.*?)\}/g) || [];
-          let itemName = null;
-          let staticCityName = null;
-
-          matches.forEach(match => {
-              let key = match.replace("${", "").replace("}", "").trim();
-              if (key.toLowerCase() === "change") return;
-
-              if (!itemName) {
-                  itemName = key;
-              } else {
-                  staticCityName = key;
-              }
-          });
-
-          if (!itemName || !staticCityName) {
-              parsedTemplates.push({ template: temp, error: "Item and static city name required" });
-              continue;
-          }
-
-          // ✅ Case-insensitive search for city and item
-          const city = await City.findOne({ name: { $regex: `^${staticCityName}$`, $options: "i" } });
-          if (!city) {
-              parsedTemplates.push({ template: temp, error: `City '${staticCityName}' not found` });
-              continue;
-          }
-
-          const item = await Item.findOne({ item_name: { $regex: `^${itemName}$`, $options: "i" } });
-          if (!item) {
-              parsedTemplates.push({ template: temp, error: `Item '${itemName}' not found` });
-              continue;
-          }
-
-          const itemData = await Price.findOne({
-              city_id: city._id,
-              item_id: item._id,
-              isActive: true,
-          });
-
-          if (!itemData) {
-              parsedTemplates.push({ template: temp, error: "Price data not found" });
-              continue;
-          }
-
-          const { price, change } = itemData;
-
-          // ✅ Determine icon for `change` value
-          let icon = "⏸️"; // Default to "No Change" icon
-          if (change > 0) icon = "🔼"; // Upward trend
-          else if (change < 0) icon = "🔽"; // Downward trend
-
-          // ✅ Proper spacing & ensure city is removed completely with its spaces
-          let parsedTemplate = temp
-              .replace(new RegExp(`\\s*\\$\{${itemName}\\}\\s*`, "gi"), ` ${price} `) // Replace item name placeholder with price
-              .replace(new RegExp(`\\s*\\$\{${staticCityName}\\}\\s*`, "gi"), "") // Remove city name with extra spaces
-              .replace(/\$\{change\}/gi, ` ${change} ${icon}`) // Replace `change` with value + icon
-              .replace(/\s+/g, " ") // Ensures clean spacing
-              .trim();
-
-          parsedTemplates.push({ template: parsedTemplate });
+      // ✅ Case-insensitive search for city and item
+      const city = await City.findOne({
+        name: { $regex: `^${staticCityName}$`, $options: "i" },
+      });
+      if (!city) {
+        parsedTemplates.push({
+          template: temp,
+          error: `City '${staticCityName}' not found`,
+        });
+        continue;
       }
 
-      return res.status(200).json({ parsedTemplates });
+      const item = await Item.findOne({
+        item_name: { $regex: `^${itemName}$`, $options: "i" },
+      });
+      if (!item) {
+        parsedTemplates.push({
+          template: temp,
+          error: `Item '${itemName}' not found`,
+        });
+        continue;
+      }
+
+      const itemData = await Price.findOne({
+        city_id: city._id,
+        item_id: item._id,
+        isActive: true,
+      });
+
+      if (!itemData) {
+        parsedTemplates.push({ template: temp, error: "Price data not found" });
+        continue;
+      }
+
+      const { price, change } = itemData;
+
+      // ✅ Determine icon based on `change` value
+      let icon = iconSet.noChange;
+      if (change > 0) icon = iconSet.positive;
+      else if (change < 0) icon = iconSet.negative;
+
+      // ✅ Proper spacing & ensure city is removed completely
+      let parsedTemplate = temp
+        .replace(new RegExp(`\\s*\\$\{${itemName}\\}\\s*`, "gi"), `${price}`) // Replace item name placeholder with price
+        .replace(new RegExp(`\\s*\\$\{${staticCityName}\\}\\s*`, "gi"), "") // Remove city name with extra spaces
+        .replace(/\$\{change\}/gi, `${change} ${icon}`) // Replace `change` with value + icon
+        .replace(/\s+/g, " ") // Ensures clean spacing
+        .trim();
+
+      parsedTemplates.push({ template: parsedTemplate });
+    }
+
+    return res.status(200).json({ parsedTemplates });
   } catch (error) {
-      console.error("Error processing template:", error);
-      return res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error processing template:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
