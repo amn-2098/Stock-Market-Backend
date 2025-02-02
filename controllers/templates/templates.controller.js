@@ -68,11 +68,11 @@ exports.getTemplateById = async (req, res) => {
 // Update a template
 exports.updateTemplate = async (req, res) => {
   try {
-    const { templateId } = req.params;
+    const { id } = req.params;
     const { title, content } = req.body;
 
     const updatedTemplate = await Template.findByIdAndUpdate(
-      templateId,
+      id,
       { title, content },
       { new: true }
     );
@@ -90,9 +90,9 @@ exports.updateTemplate = async (req, res) => {
 // Delete a template
 exports.deleteTemplate = async (req, res) => {
   try {
-    const { templateId } = req.params;
+    const { id } = req.params;
 
-    const deletedTemplate = await Template.findByIdAndDelete(templateId);
+    const deletedTemplate = await Template.findByIdAndDelete(id);
     if (!deletedTemplate) {
       return res.status(404).json({ message: "Template not found" });
     }

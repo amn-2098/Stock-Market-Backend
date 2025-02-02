@@ -15,9 +15,9 @@ router.get("/", asyncHandler(templateController.getAllTemplates));
 router.get("/:id", asyncHandler(templateController.getTemplateById));
 
 // Update a template
-router.patch("/:templateId", asyncHandler(templateController.updateTemplate));
+router.patch("/:id", asyncHandler(templateController.updateTemplate));
 
 // Delete a template
-router.delete("/:templateId", asyncHandler(templateController.deleteTemplate));
+router.delete("/:id", asyncHandler(templateController.deleteTemplate));
 
 module.exports = router;
