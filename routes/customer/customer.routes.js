@@ -1,13 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
-const customerController = require("../../controllers/templates/templates.controller");
+const customerController = require("../../controllers/customer/customer.controller");
 
 // Get all customers
 router.get("/", asyncHandler(customerController.getAllCustomers));
 
 // Get a single customer by ID
-// router.get("/:id", asyncHandler(customerController.getCustomerById));
+router.get("/:id", asyncHandler(customerController.getCustomerById));
 
 // Create a new customer
 router.post("/", asyncHandler(customerController.createCustomer));
