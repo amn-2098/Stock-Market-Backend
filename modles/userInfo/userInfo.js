@@ -16,6 +16,11 @@ const userInfoSchema = new mongoose.Schema({
   mobile: {
     type: String,
   },
+  host: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Host",
+    required: true,
+  },
   userType: {
     type: String,
     required: true,

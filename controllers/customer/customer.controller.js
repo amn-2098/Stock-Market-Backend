@@ -57,7 +57,7 @@ exports.createCustomer = async (req, res) => {
 
     // Check if the customer already exists
     try {
-      const existingCustomer = await Customer.findOne({ emailId });
+      const existingCustomer = await Customer.findOne({ emailId,mobileNo });
       if (existingCustomer) {
         return res.status(400).json({ message: "Customer already exists!" });
       }

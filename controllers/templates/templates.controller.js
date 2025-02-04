@@ -69,11 +69,11 @@ exports.getTemplateById = async (req, res) => {
 exports.updateTemplate = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, content } = req.body;
+    const { title, content, description } = req.body;
 
     const updatedTemplate = await Template.findByIdAndUpdate(
       id,
-      { title, content },
+      { title, content, description },
       { new: true }
     );
 

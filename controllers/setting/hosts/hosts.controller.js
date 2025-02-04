@@ -15,7 +15,7 @@ exports.createHost = async (req, res) => {
 // Get all hosts
 exports.getHosts = async (req, res) => {
   try {
-    const hosts = await Host.find();
+    const hosts = await Host.find().sort({ createdAt: -1 });
     res.status(200).json(hosts);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

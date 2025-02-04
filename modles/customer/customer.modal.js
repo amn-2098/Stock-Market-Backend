@@ -10,7 +10,8 @@ const packageSchema = new mongoose.Schema({
 const customerSchema = new mongoose.Schema(
   {
     hostName: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Host",
       required: true,
     },
     firstName: {
@@ -24,6 +25,7 @@ const customerSchema = new mongoose.Schema(
     mobileNo: {
       type: String,
       required: true,
+      unique: true,
     },
     emailId: {
       type: String,

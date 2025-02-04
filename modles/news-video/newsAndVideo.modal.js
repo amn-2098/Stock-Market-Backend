@@ -4,7 +4,8 @@ const mongoose = require("mongoose");
 const newsAndVideoSchema = new mongoose.Schema(
   {
     host: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Host",
       required: true,
     },
     blogTitle: {

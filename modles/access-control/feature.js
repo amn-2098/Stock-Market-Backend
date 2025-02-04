@@ -1,8 +1,12 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const FeatureSchema = new mongoose.Schema({
+const FeatureSchema = new mongoose.Schema(
+  {
     name: { type: String, required: true },
-    description: { type: String }
-}, { timestamps: true });
+    description: { type: String },
+    route: { type: String, required: true },
+  },
+  { timestamps: true }
+);
 
-module.exports = mongoose.model('feature', FeatureSchema);
+module.exports = mongoose.model("feature", FeatureSchema);
