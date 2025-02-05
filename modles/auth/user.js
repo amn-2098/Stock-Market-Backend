@@ -5,7 +5,24 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   mobile: { type: String, required: true, unique: true },
-  userType: { type: String, enum: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"], required: true },
+  host: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Host",
+    required: true,
+  },
+  userType: {
+    type: String,
+    enum: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"],
+    required: true,
+  },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  isDeleted: {
+    type: Boolean,
+    default: false,
+  },
   createdAt: { type: Date, default: Date.now },
 });
 

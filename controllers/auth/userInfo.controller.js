@@ -1,14 +1,20 @@
-const User = require("../../modles/userInfo/userInfo");
+const User = require("../../modles/auth/user");
+const bcrypt = require("bcrypt");
 
 // Create a new user
 exports.createUser = async (req, res) => {
   try {
     const { name, email, password, mobile, host, userType } = req.body;
-    const user = new User({ name, email, password, mobile, host, userType });
+
+    // Hash the password before saving
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = new User({ name, email, password: hashedPassword, mobile, host, userType });
     await user.save();
+
     res.status(201).json({ message: "User created successfully", user });
   } catch (error) {
-    res.status(500).json({ message: "Error creating user", error });
+    res.status(500).json({ message: "Error creating user", error: error.message });
   }
 };
 
@@ -18,7 +24,7 @@ exports.getAllUsers = async (req, res) => {
     const users = await User.find().populate("host");
     res.status(200).json(users);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching users", error });
+    res.status(500).json({ message: "Error fetching users", error: error.message });
   }
 };
 
@@ -29,22 +35,30 @@ exports.getUserById = async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
     res.status(200).json(user);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching user", error });
+    res.status(500).json({ message: "Error fetching user", error: error.message });
   }
 };
 
 // Update user by ID
 exports.updateUser = async (req, res) => {
   try {
-    const updatedUser = await User.findByIdAndUpdate(req.params.id, req.body, {
+    // Do not allow updating password directly
+    const { password, ...updateData } = req.body;
+
+    if (password) {
+      updateData.password = await bcrypt.hash(password, 10); // Hash new password if updating
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, updateData, {
       new: true,
       runValidators: true,
     }).populate("host");
 
     if (!updatedUser) return res.status(404).json({ message: "User not found" });
+
     res.status(200).json({ message: "User updated successfully", updatedUser });
   } catch (error) {
-    res.status(500).json({ message: "Error updating user", error });
+    res.status(500).json({ message: "Error updating user", error: error.message });
   }
 };
 
@@ -53,8 +67,11 @@ exports.deleteUser = async (req, res) => {
   try {
     const deletedUser = await User.findByIdAndDelete(req.params.id);
     if (!deletedUser) return res.status(404).json({ message: "User not found" });
+
+    // You may also want to delete associated data (e.g., ACL, permissions, OTPs)
+    
     res.status(200).json({ message: "User deleted successfully" });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting user", error });
+    res.status(500).json({ message: "Error deleting user", error: error.message });
   }
 };
