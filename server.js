@@ -16,7 +16,7 @@ const featureRoutes = require("./routes/access-control/feature.routes");
 const accessControlRoutes = require("./routes/access-control/access-control.routes");
 const TemplateRotes = require("./routes/templates/templates.routes");
 const HostRoutes = require("./routes/setting/hosts/hosts.routes");
-// const userRoutes = require("./routes/userInfo/userInfo.routes");
+const userRoutes = require("./routes/userInfo/userInfo.routes");
 
 const app = express();
 
@@ -48,7 +48,7 @@ app.use("/api/access-control", accessControlRoutes);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/templates", TemplateRotes);
 app.use("/api/setting/hosts", HostRoutes);
-// app.use("/api/userInfo", userRoutes);
+app.use("/api/userInfo", userRoutes);
 
 const PORT = process.env.PORT || 5500;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

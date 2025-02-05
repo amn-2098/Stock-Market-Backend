@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
 
-const userController = require("../../controllers/userInfo/userInfo");
+const userController = require("../../controllers/userInfo/userInfo.controller");
 
 // User Routes
 router.post("/", asyncHandler(userController.createUser));
