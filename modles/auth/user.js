@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema({
   },
   userType: {
     type: String,
-    enum: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER"],
+    enum: ["ADMIN", "MANAGER", "STAFF", "CUSTOMER","SUPER-ADMIN"],
     required: true,
   },
   isActive: {

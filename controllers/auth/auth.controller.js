@@ -112,11 +112,13 @@
 //   }
 // };
 
+const axios = require("axios");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("../../modles/auth/user");
 const Otp = require("../../modles/auth/otp");
-const axios = require("axios");
+const ACL = require("../../modles/access-control/access-control");
 
 // Register User
 exports.register = async (req, res) => {
@@ -152,10 +154,9 @@ exports.register = async (req, res) => {
   }
 };
 
-// Login with Email and Password
 exports.loginWithEmail = async (req, res) => {
   const { email, password } = req.body;
-
+  console.log(email, password);
   if (!email || !password)
     return res.status(400).json({ message: "All fields are required" });
 
@@ -163,19 +164,24 @@ exports.loginWithEmail = async (req, res) => {
     const user = await User.findOne({ email, isDeleted: false });
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    const userId = new mongoose.Types.ObjectId(user._id);
+
+    const acl = await ACL.findOne({ user: userId }).populate({
+      path: "features.feature",
+      model: "feature", // Make sure 'Feature' is the correct model name
+    });
+    
     const isPasswordMatch = await bcrypt.compare(password, user.password);
     if (!isPasswordMatch)
       return res.status(400).json({ message: "Invalid credentials" });
 
     const token = jwt.sign(
-      { id: user._id, userType: user.userType },
+      { id: user._id, userType: user.userType, acl },
       process.env.JWT_SECRET,
-      {
-        expiresIn: "7d", // Token expiration
-      }
+      { expiresIn: "7d" }
     );
 
-    return res.status(200).json({ token, user });
+    return res.status(200).json({ token, user, acl });
   } catch (err) {
     return res
       .status(500)
