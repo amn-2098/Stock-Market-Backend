@@ -1,12 +1,5 @@
 const mongoose = require("mongoose");
 
-const packageSchema = new mongoose.Schema({
-  paidOrDemo: { type: String, required: true },
-  channel: { type: String, required: true },
-  package: { type: String, required: true },
-  customPackage: { type: String }, // Optional field
-});
-
 const customerSchema = new mongoose.Schema(
   {
     hostName: {
@@ -87,7 +80,13 @@ const customerSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
-    packages: [packageSchema],
+    packages: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Package",
+        required: true,
+      },
+    ],
     isActive: {
       type: Boolean,
       default: true,

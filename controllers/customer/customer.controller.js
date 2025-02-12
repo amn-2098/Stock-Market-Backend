@@ -1,11 +1,132 @@
 const Customer = require("../../modles/customer/customer.modal");
+const Order = require("../../modles/customer/order.modal");
 const upload = require("../../uploads/upload");
 
-// Create a new customer
+// Create a new customer and an initial order
+// exports.createCustomer = async (req, res) => {
+//   upload(req, res, async (err) => {
+//     if (err) {
+//       console.error("Upload Error:", err);
+//       return res.status(400).json({ error: err.message });
+//     }
+
+//     // Extract form fields
+//     const {
+//       hostName,
+//       firstName,
+//       lastName,
+//       mobileNo,
+//       emailId,
+//       address,
+//       city,
+//       state,
+//       country,
+//       pinNo,
+//       companyName,
+//       companyAddress,
+//       gstNo,
+//       referenceBy,
+//       packages,
+//     } = req.body;
+
+//     // Validate required fields
+//     if (
+//       !hostName ||
+//       !firstName ||
+//       !lastName ||
+//       !mobileNo ||
+//       !emailId ||
+//       !address ||
+//       !city ||
+//       !state ||
+//       !country ||
+//       !packages ||
+//       !pinNo
+//     ) {
+//       return res.status(400).json({ message: "Required fields are missing!" });
+//     }
+
+//     // Check if the customer already exists
+//     try {
+//       const existingCustomer = await Customer.findOne({ emailId, mobileNo });
+//       if (existingCustomer) {
+//         return res.status(400).json({ message: "Customer already exists!" });
+//       }
+
+//       // Process uploaded files
+//       const profilePhoto = req.files?.profilePhoto
+//         ? `/uploads/${req.files.profilePhoto[0].filename}`
+//         : null;
+//       const addressProof = req.files?.addressProof
+//         ? `/uploads/${req.files.addressProof[0].filename}`
+//         : null;
+//       const gstCertificate = req.files?.gstCertificate
+//         ? `/uploads/${req.files.gstCertificate[0].filename}`
+//         : null;
+//       const joiningFormFile = req.files?.joiningForm
+//         ? `/uploads/${req.files.joiningForm[0].filename}`
+//         : null;
+
+//       let packagesArray = [];
+
+//       // Check if packages is an array or a comma-separated string
+//       if (Array.isArray(packages)) {
+//         packagesArray = packages.map((id) => id.trim());
+//       } else if (typeof packages === "string") {
+//         packagesArray = packages.split(",").map((id) => id.trim());
+//       }
+
+//       const initialOrder = {
+//         totalAmount: totalAmount || 500.0, // Default or user-defined value
+//         paymentMethod: paymentMethod || "Credit Card", // Default or user selection
+//         paymentReferenceId: paymentReferenceId || null, // Optional field
+//         paymentDateTime: new Date(),
+//         paymentStatus: paymentStatus || "Pending",
+//         transactionId: transactionId || `TXN${Date.now()}`, // Unique transaction ID
+//       };
+
+//       // Create a new customer with an embedded order
+//       const customer = new Customer({
+//         hostName,
+//         firstName,
+//         lastName,
+//         mobileNo,
+//         emailId,
+//         address,
+//         city,
+//         state,
+//         country,
+//         pinNo,
+//         companyName,
+//         companyAddress,
+//         gstNo,
+//         referenceBy,
+//         packages: packagesArray,
+//         profilePhoto,
+//         addressProof,
+//         gstCertificate,
+//         joiningForm: joiningFormFile,
+//         orders: [initialOrder],
+//       });
+
+//       await customer.save();
+//       res.status(201).json({
+//         message: "Customer created successfully, and order added!",
+//         customer,
+//       });
+//     } catch (err) {
+//       console.error("Error creating customer:", err);
+//       res.status(500).json({ error: err.message });
+//     }
+//   });
+// };
+
+
+// Create a new customer and an initial order
 exports.createCustomer = async (req, res) => {
   upload(req, res, async (err) => {
     if (err) {
-      console.error("Upload Error:", err); // Log error
+      console.error("Upload Error:", err);
       return res.status(400).json({ error: err.message });
     }
 
@@ -25,60 +146,23 @@ exports.createCustomer = async (req, res) => {
       companyAddress,
       gstNo,
       referenceBy,
-      joiningForm, // If joiningForm is a file, it's handled below
+      packages,
+      totalAmount,
+      paymentMethod,
+      paymentStatus,
+      paymentReferenceId,
     } = req.body;
 
-    let packages = [];
-    if (req.body.packages) {
-      try {
-        packages = JSON.parse(req.body.packages); // Parse JSON string to array
-        console.log("Parsed packages:", packages); // Debugging log
-      } catch (parseError) {
-        console.error("Packages Parsing Error:", parseError);
-        return res.status(400).json({ error: "Invalid packages format" });
-      }
-    }
-
-    // Validate required fields
-    if (
-      !hostName ||
-      !firstName ||
-      !lastName ||
-      !mobileNo ||
-      !emailId ||
-      !address ||
-      !city ||
-      !state ||
-      !country ||
-      !pinNo
-    ) {
+    if (!hostName || !firstName || !lastName || !mobileNo || !emailId || !address || !city || !state || !country || !packages || !pinNo) {
       return res.status(400).json({ message: "Required fields are missing!" });
     }
 
-    // Check if the customer already exists
     try {
-      const existingCustomer = await Customer.findOne({ emailId,mobileNo });
+      const existingCustomer = await Customer.findOne({ emailId, mobileNo });
       if (existingCustomer) {
         return res.status(400).json({ message: "Customer already exists!" });
       }
 
-      // Process uploaded files
-      const profilePhoto = req.files?.profilePhoto
-        ? `/uploads/${req.files.profilePhoto[0].filename}`
-        : null;
-      const addressProof = req.files?.addressProof
-        ? `/uploads/${req.files.addressProof[0].filename}`
-        : null;
-      const gstCertificate = req.files?.gstCertificate
-        ? `/uploads/${req.files.gstCertificate[0].filename}`
-        : null;
-      const joiningFormFile = req.files?.joiningForm
-        ? `/uploads/${req.files.joiningForm[0].filename}`
-        : null;
-
-      console.log(req.files); // Debugging log
-
-      // Create a new customer
       const customer = new Customer({
         hostName,
         firstName,
@@ -95,24 +179,33 @@ exports.createCustomer = async (req, res) => {
         gstNo,
         referenceBy,
         packages,
-        // Assign file paths
-        profilePhoto,
-        addressProof,
-        gstCertificate,
-        joiningForm: joiningFormFile,
       });
 
       await customer.save();
-      res
-        .status(201)
-        .json({ message: "Customer created successfully!", customer });
+
+      // Create an initial order
+      const order = new Order({
+        customerId: customer._id,
+        totalAmount: totalAmount || 500.0, // Default or user-defined value
+        paymentMethod: paymentMethod || "Credit Card",
+        paymentStatus: paymentStatus || "Pending",
+        paymentReferenceId: paymentReferenceId || null,
+        transactionId: `TXN${Date.now()}`,
+      });
+
+      await order.save();
+
+      res.status(201).json({
+        message: "Customer created successfully, and order added!",
+        customer,
+        order,
+      });
     } catch (err) {
-      console.error("Error creating customer:", err); // Log error
+      console.error("Error creating customer:", err);
       res.status(500).json({ error: err.message });
     }
   });
 };
-
 // Get all customers
 exports.getAllCustomers = async (req, res) => {
   try {
