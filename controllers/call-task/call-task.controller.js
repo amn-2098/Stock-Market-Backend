@@ -2,6 +2,130 @@ const CallTask = require("../../modles/call-task/call-task.modles");
 const Customer = require("../../modles/customer/customer.modal");
 const CallHistory = require("../../modles/call-task/call-history.modles");
 
+// const getLatestCallList = async (req, res) => {
+//   try {
+//     const { latestStatus } = req.query;
+
+//     let matchStage = {};
+
+//     if (latestStatus) {
+//       const statusArray = latestStatus
+//         .split(",")
+//         .map((status) => status.trim());
+//       matchStage.latestStatus = { $in: statusArray };
+//     }
+
+//     const latestCalls = await Customer.aggregate([
+//       // Lookup to join call tasks
+//       {
+//         $lookup: {
+//           from: "call_tasks",
+//           localField: "_id",
+//           foreignField: "customer_id",
+//           as: "callTasks",
+//         },
+//       },
+//       // Unwind callTasks
+//       {
+//         $unwind: {
+//           path: "$callTasks",
+//           preserveNullAndEmptyArrays: true,
+//         },
+//       },
+//       // Lookup to join call histories using call task id
+//       {
+//         $lookup: {
+//           from: "call_histories",
+//           localField: "callTasks._id",
+//           foreignField: "call_task_id",
+//           as: "callHistories",
+//         },
+//       },
+//       // Unwind callHistories to get latest status per customer
+//       {
+//         $unwind: {
+//           path: "$callHistories",
+//           preserveNullAndEmptyArrays: true,
+//         },
+//       },
+//       // Sort by callHistories createdAt to get the latest one
+//       {
+//         $sort: { "callHistories.createdAt": -1 },
+//       },
+//       // Group by customer to get only the latest call history
+//       {
+//         $group: {
+//           _id: "$_id",
+//           latestStatus: { $first: "$callHistories.status" },
+//           latestCallHistory: { $first: "$callHistories" },
+//           firstName: { $first: "$firstName" },
+//           lastName: { $first: "$lastName" },
+//           mobileNo: { $first: "$mobileNo" },
+//           emailId: { $first: "$emailId" },
+//           address: { $first: "$address" },
+//           city: { $first: "$city" },
+//           state: { $first: "$state" },
+//           country: { $first: "$country" },
+//           pinNo: { $first: "$pinNo" },
+//           companyName: { $first: "$companyName" },
+//           isActive: { $first: "$isActive" },
+//         },
+//       },
+//       // Lookup to join city data
+//       {
+//         $lookup: {
+//           from: "cities",
+//           localField: "city",
+//           foreignField: "_id",
+//           as: "cityDetails",
+//         },
+//       },
+//       // Lookup to join state data
+//       {
+//         $lookup: {
+//           from: "states",
+//           localField: "state",
+//           foreignField: "_id",
+//           as: "stateDetails",
+//         },
+//       },
+//       // Lookup to join country data
+//       {
+//         $lookup: {
+//           from: "countries",
+//           localField: "country",
+//           foreignField: "_id",
+//           as: "countryDetails",
+//         },
+//       },
+//       // Convert arrays to objects and extract only the name fields
+//       {
+//         $addFields: {
+//           city: { $arrayElemAt: ["$cityDetails.name", 0] },
+//           state: { $arrayElemAt: ["$stateDetails.name", 0] },
+//           country: { $arrayElemAt: ["$countryDetails.name", 0] },
+//         },
+//       },
+//       // Match filter for latestStatus if provided
+//       { $match: matchStage },
+//       // Project necessary fields
+//       {
+//         $project: {
+//           "latestCallHistory.__v": 0,
+//           cityDetails: 0,
+//           stateDetails: 0,
+//           countryDetails: 0,
+//         },
+//       },
+//     ]);
+
+//     res.status(200).json(latestCalls);
+//   } catch (error) {
+//     console.error("Error fetching call list:", error);
+//     res.status(500).json({ message: "Error fetching call list", error });
+//   }
+// };
+
 const getLatestCallList = async (req, res) => {
   try {
     const { latestStatus } = req.query;
@@ -9,14 +133,15 @@ const getLatestCallList = async (req, res) => {
     let matchStage = {};
 
     if (latestStatus) {
-      const statusArray = latestStatus
-        .split(",")
-        .map((status) => status.trim());
+      const statusArray = latestStatus.split(",").map((status) => status.trim());
       matchStage.latestStatus = { $in: statusArray };
     }
 
     const latestCalls = await Customer.aggregate([
-      // Lookup to join call tasks
+      // Sort customers by createdAt to maintain order
+      { $sort: { createdAt: -1 } },
+
+      // Lookup to join call tasks (to find assigned users)
       {
         $lookup: {
           from: "call_tasks",
@@ -25,10 +150,25 @@ const getLatestCallList = async (req, res) => {
           as: "callTasks",
         },
       },
-      // Unwind callTasks
+      // Unwind callTasks to process each assignment separately
       {
         $unwind: {
           path: "$callTasks",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      // Lookup to get user details for assigned users
+      {
+        $lookup: {
+          from: "users",
+          localField: "callTasks.user_id",
+          foreignField: "_id",
+          as: "assignedUser",
+        },
+      },
+      {
+        $unwind: {
+          path: "$assignedUser",
           preserveNullAndEmptyArrays: true,
         },
       },
@@ -41,7 +181,6 @@ const getLatestCallList = async (req, res) => {
           as: "callHistories",
         },
       },
-      // Unwind callHistories to get latest status per customer
       {
         $unwind: {
           path: "$callHistories",
@@ -52,10 +191,11 @@ const getLatestCallList = async (req, res) => {
       {
         $sort: { "callHistories.createdAt": -1 },
       },
-      // Group by customer to get only the latest call history
+      // Group by customer to get the latest call history and assigned user history
       {
         $group: {
           _id: "$_id",
+          createdAt: { $first: "$createdAt" }, // Ensure we keep the original creation time
           latestStatus: { $first: "$callHistories.status" },
           latestCallHistory: { $first: "$callHistories" },
           firstName: { $first: "$firstName" },
@@ -69,6 +209,22 @@ const getLatestCallList = async (req, res) => {
           pinNo: { $first: "$pinNo" },
           companyName: { $first: "$companyName" },
           isActive: { $first: "$isActive" },
+          latestAssignedUser: {
+            $first: {
+              userId: "$assignedUser._id",
+              userName: "$assignedUser.name",
+              userEmail: "$assignedUser.email",
+              assignedAt: "$callTasks.createdAt",
+            },
+          },
+          previousAssignedUsers: {
+            $push: {
+              userId: "$assignedUser._id",
+              userName: "$assignedUser.name",
+              userEmail: "$assignedUser.email",
+              assignedAt: "$callTasks.createdAt",
+            },
+          },
         },
       },
       // Lookup to join city data
@@ -80,7 +236,6 @@ const getLatestCallList = async (req, res) => {
           as: "cityDetails",
         },
       },
-      // Lookup to join state data
       {
         $lookup: {
           from: "states",
@@ -89,7 +244,6 @@ const getLatestCallList = async (req, res) => {
           as: "stateDetails",
         },
       },
-      // Lookup to join country data
       {
         $lookup: {
           from: "countries",
@@ -98,7 +252,6 @@ const getLatestCallList = async (req, res) => {
           as: "countryDetails",
         },
       },
-      // Convert arrays to objects and extract only the name fields
       {
         $addFields: {
           city: { $arrayElemAt: ["$cityDetails.name", 0] },
@@ -106,9 +259,9 @@ const getLatestCallList = async (req, res) => {
           country: { $arrayElemAt: ["$countryDetails.name", 0] },
         },
       },
-      // Match filter for latestStatus if provided
       { $match: matchStage },
-      // Project necessary fields
+      // Ensure customers remain sorted by creation date
+      { $sort: { createdAt: -1 } },
       {
         $project: {
           "latestCallHistory.__v": 0,
