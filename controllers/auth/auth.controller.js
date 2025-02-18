@@ -156,7 +156,7 @@ exports.register = async (req, res) => {
 
 exports.loginWithEmail = async (req, res) => {
   const { email, password } = req.body;
-  console.log(email, password);
+  console.log(email, password,process.env.JWT_SECRET);
   if (!email || !password)
     return res.status(400).json({ message: "All fields are required" });
 
