@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const CallTask = require("../../modles/call-task/call-task.modles");
 const Customer = require("../../modles/customer/customer.modal");
 const CallHistory = require("../../modles/call-task/call-history.modles");
@@ -138,10 +139,10 @@ const getLatestCallList = async (req, res) => {
     }
 
     const latestCalls = await Customer.aggregate([
-      // Sort customers by createdAt to maintain order
+      // Sort customers by createdAt (to maintain order)
       { $sort: { createdAt: -1 } },
 
-      // Lookup to join call tasks (to find assigned users)
+      // Lookup call tasks (to find assigned users)
       {
         $lookup: {
           from: "call_tasks",
@@ -150,6 +151,19 @@ const getLatestCallList = async (req, res) => {
           as: "callTasks",
         },
       },
+
+      // Sort callTasks by assigned time (most recent first)
+      {
+        $addFields: {
+          callTasks: {
+            $sortArray: {
+              input: "$callTasks",
+              sortBy: { createdAt: -1 },
+            },
+          },
+        },
+      },
+
       // Unwind callTasks to process each assignment separately
       {
         $unwind: {
@@ -157,7 +171,8 @@ const getLatestCallList = async (req, res) => {
           preserveNullAndEmptyArrays: true,
         },
       },
-      // Lookup to get user details for assigned users
+
+      // Lookup user details for assigned users
       {
         $lookup: {
           from: "users",
@@ -172,7 +187,8 @@ const getLatestCallList = async (req, res) => {
           preserveNullAndEmptyArrays: true,
         },
       },
-      // Lookup to join call histories using call task id
+
+      // Lookup call histories using call task ID
       {
         $lookup: {
           from: "call_histories",
@@ -187,15 +203,15 @@ const getLatestCallList = async (req, res) => {
           preserveNullAndEmptyArrays: true,
         },
       },
-      // Sort by callHistories createdAt to get the latest one
-      {
-        $sort: { "callHistories.createdAt": -1 },
-      },
-      // Group by customer to get the latest call history and assigned user history
+
+      // Sort callHistories by createdAt (most recent first)
+      { $sort: { "callHistories.createdAt": -1 } },
+
+      // Group by customer to get the latest assigned user and previous users
       {
         $group: {
           _id: "$_id",
-          createdAt: { $first: "$createdAt" }, // Ensure we keep the original creation time
+          createdAt: { $first: "$createdAt" },
           latestStatus: { $first: "$callHistories.status" },
           latestCallHistory: { $first: "$callHistories" },
           firstName: { $first: "$firstName" },
@@ -209,6 +225,8 @@ const getLatestCallList = async (req, res) => {
           pinNo: { $first: "$pinNo" },
           companyName: { $first: "$companyName" },
           isActive: { $first: "$isActive" },
+
+          // Pick the first assigned user as the latest (due to sorted callTasks)
           latestAssignedUser: {
             $first: {
               userId: "$assignedUser._id",
@@ -217,6 +235,8 @@ const getLatestCallList = async (req, res) => {
               assignedAt: "$callTasks.createdAt",
             },
           },
+
+          // Store all assigned users
           previousAssignedUsers: {
             $push: {
               userId: "$assignedUser._id",
@@ -227,7 +247,8 @@ const getLatestCallList = async (req, res) => {
           },
         },
       },
-      // Lookup to join city data
+
+      // Lookup city, state, and country names
       {
         $lookup: {
           from: "cities",
@@ -259,9 +280,12 @@ const getLatestCallList = async (req, res) => {
           country: { $arrayElemAt: ["$countryDetails.name", 0] },
         },
       },
+
       { $match: matchStage },
+
       // Ensure customers remain sorted by creation date
       { $sort: { createdAt: -1 } },
+
       {
         $project: {
           "latestCallHistory.__v": 0,
@@ -276,6 +300,113 @@ const getLatestCallList = async (req, res) => {
   } catch (error) {
     console.error("Error fetching call list:", error);
     res.status(500).json({ message: "Error fetching call list", error });
+  }
+};
+
+const getAssignedCallsByUser = async (req, res) => {
+  try {
+    const { userId } = req.query;
+
+    if (!userId) {
+      return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const assignedCalls = await CallTask.aggregate([
+      // Match tasks assigned to the given user
+      {
+        $match: {
+          user_id: new mongoose.Types.ObjectId(userId),
+          isDeleted: false, // Exclude deleted tasks
+        },
+      },
+
+      // Lookup related customer details
+      {
+        $lookup: {
+          from: "customers",
+          localField: "customer_id",
+          foreignField: "_id",
+          as: "customer",
+        },
+      },
+      { $unwind: "$customer" },
+
+      // Lookup call histories to get the latest status
+      {
+        $lookup: {
+          from: "call_histories",
+          localField: "_id",
+          foreignField: "call_task_id",
+          as: "callHistories",
+        },
+      },
+
+      // Sort callHistories by createdAt (most recent first)
+      {
+        $addFields: {
+          latestCallHistory: { $arrayElemAt: ["$callHistories", -1] },
+        },
+      },
+
+      // Filter out records where status is "completed"
+      {
+        $match: {
+          "latestCallHistory.status": { $ne: "completed" },
+        },
+      },
+
+      // Lookup user details
+      {
+        $lookup: {
+          from: "users",
+          localField: "user_id",
+          foreignField: "_id",
+          as: "assignedUser",
+        },
+      },
+      { $unwind: "$assignedUser" },
+
+      // Sort by latest assigned calls
+      { $sort: { createdAt: -1 } },
+
+      // Final projection to structure the output
+      {
+        $project: {
+          _id: 1,
+          createdAt: 1,
+          comment: 1,
+          isActive: 1,
+          customer: {
+            _id: "$customer._id",
+            firstName: "$customer.firstName",
+            lastName: "$customer.lastName",
+            mobileNo: "$customer.mobileNo",
+            emailId: "$customer.emailId",
+            address: "$customer.address",
+            city: "$customer.city",
+            state: "$customer.state",
+            country: "$customer.country",
+            pinNo: "$customer.pinNo",
+            companyName: "$customer.companyName",
+          },
+          assignedUser: {
+            userId: "$assignedUser._id",
+            userName: "$assignedUser.name",
+            userEmail: "$assignedUser.email",
+          },
+          latestStatus: "$latestCallHistory.status",
+        },
+      },
+    ]);
+
+    if (assignedCalls.length === 0) {
+      return res.status(404).json({ message: "No active assigned calls found" });
+    }
+
+    res.status(200).json(assignedCalls);
+  } catch (error) {
+    console.error("Error fetching assigned calls:", error);
+    res.status(500).json({ message: "Error fetching assigned calls", error });
   }
 };
 
@@ -354,7 +485,7 @@ const bulkAssignTasks = async (req, res) => {
     let tasksToInsert = [];
 
     for (const assignment of assignments) {
-      const { user_id, customer_ids } = assignment; // Expecting an array of customer IDs
+      const { user_id, customer_ids, comment } = assignment; // Expecting an array of customer IDs
 
       if (
         !user_id ||
@@ -369,6 +500,7 @@ const bulkAssignTasks = async (req, res) => {
         tasksToInsert.push({
           user_id,
           customer_id,
+          comment,
         });
       });
     }
@@ -412,4 +544,5 @@ module.exports = {
   bulkAssignTasks,
   getAssignedTasks,
   getLatestCallList,
+  getAssignedCallsByUser
 };

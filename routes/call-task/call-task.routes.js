@@ -5,6 +5,7 @@ const {
   bulkAssignTasks,
   getAssignedTasks,
   getLatestCallList,
+  getAssignedCallsByUser
 } = require("../../controllers/call-task/call-task.controller");
 
 const { isSuperAdminOrAdmin } = require("../../middleware/authMiddleware"); // Import role-checking middleware
@@ -13,6 +14,8 @@ const router = express.Router();
 
 // Route to fetch the latest call list with status
 router.get("/latest", getLatestCallList);
+
+router.get("/assigned", getAssignedCallsByUser);
 
 // Route to fetch assigned tasks for a specific user
 router.get("/assigned", getAssignedTasks);
