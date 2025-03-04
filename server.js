@@ -33,7 +33,7 @@ app.use(
 app.use(express.json());
 mongoConnect();
 
-app.use("/health", (req, res) => {
+app.get("/health", (req, res) => {
   res.send("Working");
 });
 app.use("/api/auth", authRoutes);
