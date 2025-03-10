@@ -58,9 +58,7 @@ exports.getPrices = async (req, res) => {
   try {
     const { city_id } = req.query; // Filter by city_id if provided
 
-    const query = city_id
-      ? { city_id, isDeleted: false }
-      : { isDeleted: false };
+    const query = city_id ? { city_id } : {};
     const prices = await Price.find(query)
       .sort({ createdAt: -1 })
       .populate("city_id", "name")
@@ -73,15 +71,7 @@ exports.getPrices = async (req, res) => {
 
 exports.updatePrice = async (req, res) => {
   const { priceId } = req.params;
-  const {
-    price,
-    gstTax,
-    forex,
-    delivery,
-    size,
-    grade,
-    unit,
-  } = req.body;
+  const { price, gstTax, forex, delivery, size, grade, unit } = req.body;
 
   try {
     // Validate required fields
@@ -99,14 +89,13 @@ exports.updatePrice = async (req, res) => {
     const previousPrice = existingPrice.price;
     const changePrice = price - previousPrice; // New price minus old price
 
-   // Determine sentiment based on changePric
+    // Determine sentiment based on changePric
     let sentiment = "neutral";
     if (changePrice > 0) {
       sentiment = "positive";
     } else if (changePrice < 0) {
       sentiment = "negative";
     }
-
 
     // Add the current price to the history before updating
     existingPrice.history.push({

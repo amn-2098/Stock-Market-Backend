@@ -27,7 +27,7 @@ exports.createManufacturer = async (req, res) => {
       !itemName ||
       !country_id ||
       !state_id ||
-      !city_id 
+      !city_id
     ) {
       return res.status(400).json({ message: "Required Input Missing!" });
     }
@@ -60,7 +60,7 @@ exports.createManufacturer = async (req, res) => {
 exports.getManufacturers = async (req, res) => {
   try {
     const { city } = req.query; // Filter by city if provided
-    const query = city ? { city, isDeleted: false } : { isDeleted: false };
+    const query = city ? { city } : {};
 
     const manufacturers = await Manufacturer.find(query)
       .sort({ createdAt: -1 })

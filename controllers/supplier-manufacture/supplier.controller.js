@@ -61,7 +61,7 @@ exports.createSupplier = async (req, res) => {
 exports.getSuppliers = async (req, res) => {
   try {
     const { city } = req.query; // Filter by city if provided
-    const query = city ? { city, isDeleted: false } : { isDeleted: false };
+    const query = city ? { city } : {};
 
     const suppliers = await Supplier.find(query)
       .sort({ createdAt: -1 })
