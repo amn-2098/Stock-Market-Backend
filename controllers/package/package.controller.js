@@ -13,9 +13,7 @@ exports.createPackage = async (req, res) => {
 
 exports.getPackages = async (req, res) => {
   try {
-    const packages = await Package.find({ isDeleted: false }).populate(
-      "host template"
-    );
+    const packages = await Package.find().populate("host template");
     res.status(200).json(packages);
   } catch (error) {
     res.status(500).json({ error: error.message });

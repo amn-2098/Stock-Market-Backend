@@ -134,7 +134,9 @@ const getLatestCallList = async (req, res) => {
     let matchStage = {};
 
     if (latestStatus) {
-      const statusArray = latestStatus.split(",").map((status) => status.trim());
+      const statusArray = latestStatus
+        .split(",")
+        .map((status) => status.trim());
       matchStage.latestStatus = { $in: statusArray };
     }
 
@@ -400,7 +402,9 @@ const getAssignedCallsByUser = async (req, res) => {
     ]);
 
     if (assignedCalls.length === 0) {
-      return res.status(404).json({ message: "No active assigned calls found" });
+      return res
+        .status(404)
+        .json({ message: "No active assigned calls found" });
     }
 
     res.status(200).json(assignedCalls);
@@ -415,9 +419,7 @@ const getAssignedTasks = async (req, res) => {
     const { userId } = req.params;
 
     // Define the query based on userId (if provided)
-    const query = userId
-      ? { user_id: userId, isDeleted: false }
-      : { isDeleted: false };
+    const query = userId ? { user_id: userId } : {};
 
     // Fetch tasks and populate customer details
     const tasks = await CallTask.find().populate(
@@ -544,5 +546,5 @@ module.exports = {
   bulkAssignTasks,
   getAssignedTasks,
   getLatestCallList,
-  getAssignedCallsByUser
+  getAssignedCallsByUser,
 };

@@ -68,9 +68,7 @@ exports.getItems = async (req, res) => {
   try {
     const { category_id } = req.query; // Get category_id from query parameters
     // Build the query object
-    const query = category_id
-      ? { category_id, isDeleted: false }
-      : { isDeleted: false };
+    const query = category_id ? { category_id } : {};
     console.log("first", query);
 
     const items = await Item.find(query)
