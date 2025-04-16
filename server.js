@@ -19,6 +19,8 @@ const featureRoutes = require("./routes/access-control/feature.routes");
 const supplierRoutes = require("./routes/supplier-manufacture/supplier.routes");
 const accessControlRoutes = require("./routes/access-control/access-control.routes");
 const manufactureRoutes = require("./routes/supplier-manufacture/manufacture.routes");
+const addgroupRoutes = require("./routes/group/add-groupRoutes")
+
 
 const app = express();
 
@@ -52,6 +54,7 @@ app.use("/api/setting/hosts", HostRoutes);
 app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/access-control", accessControlRoutes);
 app.use("/api/call-tasks", callTaskRoutes);
+app.use("/api",addgroupRoutes)
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const PORT = process.env.PORT || 5500;
