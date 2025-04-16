@@ -40,15 +40,15 @@ exports.getHostById = async (req, res) => {
 // Update a host by ID
 exports.updateHost = async (req, res) => {
   try {
-    const updatedHost = await Host.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const updatedHost = await Host.findById(req.params.id);
     if (!updatedHost) {
       return res
         .status(404)
         .json({ success: false, message: "Host not found" });
     }
+
+    updatedHost.isActive = !updatedHost.isActive;
+    updatedHost.save();
     res.status(200).json(updatedHost);
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });

@@ -57,7 +57,7 @@ exports.createNewsVideo = async (req, res) => {
 // Get all news/videos
 exports.getNewsVideos = async (req, res) => {
   try {
-    const newsVideos = await NewsAndVideo.find().sort({ createdAt: -1 });
+    const newsVideos = await NewsAndVideo.find().sort({ createdAt: -1 }).populate("host");
     res.status(200).json(newsVideos);
   } catch (error) {
     res.status(500).json({ error: error.message });
