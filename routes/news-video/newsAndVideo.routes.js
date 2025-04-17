@@ -21,4 +21,13 @@ router
 router
   .route("/:newsId/toggle-status")
   .patch(asyncHandler(newsVideoController.toggleNewsVideoStatus)); // Toggle price status
+
+  // Toggle isDraft status
+  router.patch("/:newsId/toggle-draft", asyncHandler(newsVideoController.toggleIsDraft));
+
+// ✅ Route to toggle isDeleted
+router.patch("/:id/toggle-delete", asyncHandler(newsVideoController.toggleIsDeletedStatus));
+  
 module.exports = router;
+
+

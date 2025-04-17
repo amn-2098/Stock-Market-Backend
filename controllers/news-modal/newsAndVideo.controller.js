@@ -189,4 +189,45 @@ exports.deleteNewsVideo = async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+
 };
+
+// In newsAndVideo.controller.js
+exports.toggleIsDraft = async (req, res) => {
+  try {
+    const newsId = req.params.newsId;
+    const news = await NewsAndVideo.findById(newsId); // ✅ Fix here
+
+    if (!news) {
+      return res.status(404).json({ message: "News not found" });
+    }
+
+    // Toggle the isDraft status
+    news.isDraft = !news.isDraft;
+    await news.save();
+
+    res.status(200).json({
+      message: "Draft status toggled successfully",
+      news,
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+// In newsAndVideo.controller.js
+exports.toggleIsDeletedStatus = async (req, res) => {
+  const { id } = req.params;
+
+  const news = await NewsAndVideo.findById(id); // ✅ now uses `id`
+  if (!news) {
+    return res.status(404).json({ message: "News not found" });
+  }
+
+  news.isDeleted = !news.isDeleted;
+  await news.save();
+
+  res.status(200).json({ message: "isDeleted toggled", news });
+};
+
