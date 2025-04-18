@@ -208,3 +208,43 @@ exports.processTemplate = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+
+exports.toggleActiveStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const template = await Template.findById(id);
+    if (!template) return res.status(404).json({ message: "Template not found" });
+
+    template.isActive = !template.isActive;
+    await template.save();
+
+    res.status(200).json({
+      message: `Template ${template.isActive ? "activated" : "deactivated"} successfully`,
+      updated: template,
+    });
+  } catch (error) {
+    console.error("Error toggling isActive:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+
+exports.toggleDeleteStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const template = await Template.findById(id);
+    if (!template) return res.status(404).json({ message: "Template not found" });
+
+    template.isDeleted = !template.isDeleted;
+    await template.save();
+
+    res.status(200).json({
+      message: `Template ${template.isDeleted ? "marked as deleted" : "restored"} successfully`,
+      updated: template,
+    });
+  } catch (error) {
+    console.error("Error toggling isDeleted:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};

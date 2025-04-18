@@ -20,4 +20,11 @@ router.patch("/:id", asyncHandler(templateController.updateTemplate));
 // Delete a template
 router.delete("/:id", asyncHandler(templateController.deleteTemplate));
 
+// Toggle isActive status
+router.patch("/:id/toggle-status", asyncHandler(templateController.toggleActiveStatus));
+
+// Toggle isDeleted status
+router.patch("/:id/toggle-delete", asyncHandler(templateController.toggleDeleteStatus));
+
+
 module.exports = router;

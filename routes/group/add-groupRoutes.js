@@ -10,10 +10,10 @@ router.post("/add-groups", groupController.createGroup);
 router.get("/add-groups", groupController.getGroups);
 
 // Route for getting a group by its ID
-router.get("/add-groups/:id", groupController.getGroupById);
+router.get("/add-groups:id", groupController.getGroupById);
 
 // Route for updating a group by its ID
-router.put("/add-groups/:id", groupController.updateGroup);
+router.patch("/add-groups/update/:id", groupController.updateGroup);
 
 // Route for toggling the "isActive" status of a group
 router.patch("/add-groups/toggle/:id", groupController.activateGroup);
