@@ -62,3 +62,24 @@ exports.deletePackage = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
+
+// exports.getSubscribersByPackage = async (req, res) => {
+//   try {
+//     const packageId = req.params.id;
+
+//     const customers = await Package.find({ package: packageId });
+
+//     const formatted = customers.map(c => ({
+//       name: c.name,
+//       phone: c.phone
+//     }));
+
+//     res.status(200).json(formatted);
+//   } catch (error) {
+//     console.error("Error fetching subscribers:", error);
+//     res.status(500).json({ message: "Failed to fetch subscribers" });
+//   }
+// };
+
+

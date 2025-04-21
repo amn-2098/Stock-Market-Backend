@@ -231,3 +231,42 @@ exports.toggleCustomerStatus = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// exports.getSubscribersByPackage = async (req, res) => {
+//   try {
+//     const packageId = req.params.id;
+
+//     // Find customers whose packages array includes the given ID
+//     const customers = await Customer.find({ packages: { $in: [packageId] } });
+
+//     const formatted = customers.map((c) => ({
+//       name: `${c.firstName} ${c.lastName}`,
+//       phone: c.mobileNo,
+//     }));
+
+//     res.status(200).json(formatted);
+//   } catch (error) {
+//     console.error("Error fetching subscribers:", error);
+//     res.status(500).json({ message: "Failed to fetch subscribers" });
+//   }
+// };
+
+
+exports.getSubscribersByPackage = async (req, res) => {
+  try {
+    const packageId = req.params.id;
+
+    // Filter customers where packages array includes the selected package ID
+    const customers = await Customer.find({ packages: { $in: [packageId] } });
+
+    const formatted = customers.map((c) => ({
+      name: `${c.firstName} ${c.lastName}`,
+      phone: c.mobileNo,
+    }));
+
+    res.status(200).json(formatted);
+  } catch (error) {
+    console.error("Error fetching subscribers:", error);
+    res.status(500).json({ message: "Failed to fetch subscribers" });
+  }
+};

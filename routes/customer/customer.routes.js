@@ -23,4 +23,7 @@ router
   .route("/:customerId/toggle-status")
   .patch(asyncHandler(customerController.toggleCustomerStatus)); // Toggle active status
 
+router.get("/package/:id/subscribers", customerController.getSubscribersByPackage);
+
+
 module.exports = router;
