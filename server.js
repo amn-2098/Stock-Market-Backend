@@ -23,6 +23,7 @@ const addgroupRoutes = require("./routes/group/add-groupRoutes");
 const notificationRoutes = require("./routes/notification/notification.Routes");
 
 
+
 const app = express();
 
 app.use(
@@ -56,7 +57,7 @@ app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/access-control", accessControlRoutes);
 app.use("/api/call-tasks", callTaskRoutes);
 app.use("/api",addgroupRoutes);
-app.use('/api/notifications', notificationRoutes);
+app.use('/api/notifications', notificationRoutes);  
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 const PORT = process.env.PORT || 5500;

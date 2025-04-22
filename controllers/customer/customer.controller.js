@@ -60,6 +60,20 @@ exports.createCustomer = async (req, res) => {
         referenceBy,
         packages,
       });
+      if (req.files?.profilePhoto) {
+        customer.profilePhoto = `/uploads/${req.files.profilePhoto[0].filename}`.replace(/\\/g, "/");
+      }
+      if (req.files?.addressProof) {
+        customer.addressProof = `/uploads/${req.files.addressProof[0].filename}`.replace(/\\/g, "/");
+      }
+      if (req.files?.gstCertificate) {
+        customer.gstCertificate = `/uploads/${req.files.gstCertificate[0].filename}`.replace(/\\/g, "/");
+      }
+      if (req.files?.joiningForm) {
+        customer.joiningForm = `/uploads/${req.files.joiningForm[0].filename}`.replace(/\\/g, "/");
+      }
+      
+
 
       await customer.save();
 

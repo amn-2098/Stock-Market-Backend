@@ -15,9 +15,7 @@ router.post("/", asyncHandler(customerController.createCustomer));
 // Update or delete a customer by ID
 router
   .route("/:customerId")
-  .patch(asyncHandler(customerController.updateCustomer)) // Update a customer
-  .delete(asyncHandler(customerController.deleteCustomer)); // Soft delete a customer
-
+  .patch(asyncHandler(customerController.updateCustomer)) // Update a customer 
 // Toggle customer active status
 router
   .route("/:customerId/toggle-status")
@@ -25,5 +23,7 @@ router
 
 router.get("/package/:id/subscribers", customerController.getSubscribersByPackage);
 
+router.patch("/:customerId/toggle-delete", asyncHandler(customerController.deleteCustomer));
+// Soft delete a customer (toggle isDeleted)
 
 module.exports = router;
