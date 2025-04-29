@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 // Define the schema
 const newsAndVideoSchema = new mongoose.Schema(
   {
-    host: {
+    hostName: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Host",
       required: true,

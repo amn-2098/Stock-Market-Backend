@@ -5,7 +5,7 @@ const PackageSchema = new mongoose.Schema(
   {
     channel: { type: String, required: true },
     type: { type: String, required: true },
-    host: {
+    hostName: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Host",
       required: true,
