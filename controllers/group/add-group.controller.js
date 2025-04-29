@@ -105,7 +105,8 @@ exports.deleteGroup = async (req, res) => {
 exports.activateGroup = async (req, res) => {
   try {
     const group = await CustomerGroup.findById(req.params.id);
-    if (!group || group.isDeleted) {
+    console.log(req.params,group)
+    if (!group) {
       return res.status(404).json({ message: "Group not found" });
     }
     group.isActive = !group.isActive;
