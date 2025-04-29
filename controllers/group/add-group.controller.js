@@ -29,11 +29,13 @@ exports.createGroup = async (req, res) => {
 // Get all CustomerGroups
 exports.getGroups = async (req, res) => {
   try {
-    const groups = await CustomerGroup.find().sort({ createdAt: -1 })
+    console.log("called")
+    const groups = await CustomerGroup.find()
       .populate("hostname")
       .populate("primaryCustomer")
       .populate("refCustomers.customer")
-      .populate("refCustomers.package");
+      .populate("refCustomers.package")
+      .sort({ createdAt: -1 });
     res.status(200).json(groups);
   } catch (error) {
     res.status(500).json({ error: error.message });

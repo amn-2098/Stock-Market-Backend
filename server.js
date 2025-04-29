@@ -56,7 +56,7 @@ app.use("/api/setting/hosts", HostRoutes);
 app.use("/api/manufacture", manufactureRoutes);
 app.use("/api/access-control", accessControlRoutes);
 app.use("/api/call-tasks", callTaskRoutes);
-app.use("/api",addgroupRoutes);
+app.use("/api/add-groups",addgroupRoutes);
 app.use('/api/notifications', notificationRoutes);  
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
