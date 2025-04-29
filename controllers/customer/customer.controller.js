@@ -104,7 +104,7 @@ exports.createCustomer = async (req, res) => {
 exports.getAllCustomers = async (req, res) => {
   try {
     const customers = await Customer.find({})
-      .populate("city state country hostName", "name")
+      .populate("city state country hostName packages", "name packageName")
       .sort({ createdAt: -1 });
     res.status(200).json(customers);
   } catch (err) {
