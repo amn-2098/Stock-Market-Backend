@@ -1,11 +1,11 @@
 const express = require("express");
 const {
-  createFeature,
   getFeatures,
+  createFeature,
 } = require("../../controllers/access-control/feature.controller");
 const router = express.Router();
 
-router.post("/", createFeature);
 router.get("/", getFeatures);
+router.post("/", createFeature);
 
 module.exports = router;

@@ -1,33 +1,37 @@
 const express = require("express");
 const router = express.Router();
 const asyncHandler = require("express-async-handler");
-const newsVideoController = require("../../controllers/news-modal/newsAndVideo.controller");
+const {
+  getNewsVideos,
+  toggleIsDraft,
+  createNewsVideo,
+  updateNewsVideo,
+  deleteNewsVideo,
+  getNewsVideoById,
+  toggleIsDeletedStatus,
+  toggleNewsVideoStatus,
+} = require("../../controllers/news-modal/newsAndVideo.controller");
 
 // Get all news/videos
-router.get("/", newsVideoController.getNewsVideos);
+router.get("/", getNewsVideos);
 
 // Get a single news/video by ID
-router.get("/:id", newsVideoController.getNewsVideoById);
+router.get("/:id", getNewsVideoById);
 
 // Create a new news/video entry
-router.post("/", newsVideoController.createNewsVideo);
+router.post("/", createNewsVideo);
 
 // Update a news/video entry
-router
-  .route("/:newsId")
-  .patch(newsVideoController.updateNewsVideo)
-  .delete(newsVideoController.deleteNewsVideo); // Delete a news/video entry
+router.route("/:newsId").patch(updateNewsVideo).delete(deleteNewsVideo); // Delete a news/video entry
 
 router
   .route("/:newsId/toggle-status")
-  .patch(asyncHandler(newsVideoController.toggleNewsVideoStatus)); // Toggle price status
+  .patch(asyncHandler(toggleNewsVideoStatus)); // Toggle price status
 
-  // Toggle isDraft status
-  router.patch("/:newsId/toggle-draft", asyncHandler(newsVideoController.toggleIsDraft));
+// Toggle isDraft status
+router.patch("/:newsId/toggle-draft", asyncHandler(toggleIsDraft));
 
 // ✅ Route to toggle isDeleted
-router.patch("/:id/toggle-delete", asyncHandler(newsVideoController.toggleIsDeletedStatus));
-  
+router.patch("/:id/toggle-delete", asyncHandler(toggleIsDeletedStatus));
+
 module.exports = router;
-
-
