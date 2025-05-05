@@ -1,13 +1,15 @@
 const { Router } = require("express");
 const asyncHandler = require("express-async-handler");
 const {
-  getPriceHistory,
   getPrices,
   createPrice,
   updatePrice,
   deletePrice,
-  togglePriceStatus,
   getRateByDate,
+  hardDeletePrice,
+  softDeletePrice,
+  getPriceHistory,
+  toggleActivePriceStatus,
 } = require("../../controllers/products/price.controller");
 
 const router = Router();
@@ -20,9 +22,14 @@ router
 router
   .route("/:priceId")
   .patch(asyncHandler(updatePrice)) // Update price details
-  .delete(asyncHandler(deletePrice)); // Soft delete a price
+  .delete(asyncHandler(hardDeletePrice)); // hard delete a price
 
-router.route("/:priceId/toggle-status").patch(asyncHandler(togglePriceStatus)); // Toggle price status
+// Route to toggle soft delete status
+router.route("/:priceId/toggle-delete").patch(asyncHandler(softDeletePrice)); // Toggle soft delete status
+
+router
+  .route("/:priceId/toggle-status")
+  .patch(asyncHandler(toggleActivePriceStatus)); // Toggle price status
 
 // Route to fetch price history
 router.route("/:priceId/history").get(asyncHandler(getPriceHistory)); // Get price history

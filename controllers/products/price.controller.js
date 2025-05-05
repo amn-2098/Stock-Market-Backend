@@ -143,8 +143,25 @@ exports.getPriceHistory = async (req, res) => {
   }
 };
 
+// Toggle deletion status for a Price (Hard Delete)
+exports.hardDeletePrice = async (req, res) => {
+  const { priceId } = req.params;
+
+  try {
+    const price = await Price.findByIdAndDelete(priceId);
+
+    if (!price) {
+      return res.status(404).json({ message: "Price not found!" });
+    }
+
+    res.status(200).json({ message: "Price deletion status updated", price });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 // Toggle deletion status for a Price (Soft Delete)
-exports.deletePrice = async (req, res) => {
+exports.softDeletePrice = async (req, res) => {
   const { priceId } = req.params;
 
   try {
@@ -165,7 +182,7 @@ exports.deletePrice = async (req, res) => {
 };
 
 // Toggle Active Status
-exports.togglePriceStatus = async (req, res) => {
+exports.toggleActivePriceStatus = async (req, res) => {
   const { priceId } = req.params;
 
   try {
