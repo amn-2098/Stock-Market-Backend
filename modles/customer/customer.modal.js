@@ -72,10 +72,12 @@ const customerSchema = new mongoose.Schema(
       type: String, // URL or path to document
       required: false,
     },
-    referenceBy: {
-      type: String,
-      required: false,
-    },
+  referenceBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "Customer", // or the collection you want to reference
+  required: false,
+},
+
     joiningForm: {
       type: String,
       required: false,

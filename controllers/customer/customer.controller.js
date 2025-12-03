@@ -5,12 +5,8 @@ const upload = require("../../uploads/upload");
 // Create a new customer and an initial order
 exports.createCustomer = async (req, res) => {
   upload(req, res, async (err) => {
-    if (err) {
-      console.error("Upload Error:", err);
-      return res.status(400).json({ error: err.message });
-    }
+    if (err) return res.status(400).json({ error: err.message });
 
-    // Extract form fields
     const {
       hostName,
       firstName,
@@ -33,54 +29,45 @@ exports.createCustomer = async (req, res) => {
       paymentReferenceId,
     } = req.body;
 
-    if (!hostName || !firstName || !lastName || !mobileNo || !emailId || !address || !city || !state || !country || !packages || !pinNo) {
+    if (!hostName || !firstName || !lastName || !mobileNo || !emailId || !address || !city || !state || !country || !pinNo) {
       return res.status(400).json({ message: "Required fields are missing!" });
     }
 
     try {
-      const existingCustomer = await Customer.findOne({ emailId, mobileNo });
-      if (existingCustomer) {
-        return res.status(400).json({ message: "Customer already exists!" });
-      }
+      const existingCustomer = await Customer.findOne({ $or: [{ emailId }, { mobileNo }] });
+      if (existingCustomer) return res.status(400).json({ message: "Customer already exists!" });
 
-      const customer = new Customer({
-        hostName,
+      // Ensure ObjectIds
+      const customerData = {
+        hostName: hostName?._id || hostName,
         firstName,
         lastName,
         mobileNo,
         emailId,
         address,
-        city,
-        state,
-        country,
+        city: city?._id || city,
+        state: state?._id || state,
+        country: country?._id || country,
         pinNo,
         companyName,
         companyAddress,
         gstNo,
         referenceBy,
-        packages,
-      });
-      if (req.files?.profilePhoto) {
-        customer.profilePhoto = `/uploads/${req.files.profilePhoto[0].filename}`.replace(/\\/g, "/");
-      }
-      if (req.files?.addressProof) {
-        customer.addressProof = `/uploads/${req.files.addressProof[0].filename}`.replace(/\\/g, "/");
-      }
-      if (req.files?.gstCertificate) {
-        customer.gstCertificate = `/uploads/${req.files.gstCertificate[0].filename}`.replace(/\\/g, "/");
-      }
-      if (req.files?.joiningForm) {
-        customer.joiningForm = `/uploads/${req.files.joiningForm[0].filename}`.replace(/\\/g, "/");
-      }
-      
+        packages: packages?.length ? packages.map(p => p._id || p) : [],
+      };
 
+      // Add uploaded files if present
+      if (req.files?.profilePhoto) customerData.profilePhoto = `/uploads/${req.files.profilePhoto[0].filename}`.replace(/\\/g, "/");
+      if (req.files?.addressProof) customerData.addressProof = `/uploads/${req.files.addressProof[0].filename}`.replace(/\\/g, "/");
+      if (req.files?.gstCertificate) customerData.gstCertificate = `/uploads/${req.files.gstCertificate[0].filename}`.replace(/\\/g, "/");
+      if (req.files?.joiningForm) customerData.joiningForm = `/uploads/${req.files.joiningForm[0].filename}`.replace(/\\/g, "/");
 
+      const customer = new Customer(customerData);
       await customer.save();
 
-      // Create an initial order
       const order = new Order({
         customerId: customer._id,
-        totalAmount: totalAmount || 500.0, // Default or user-defined value
+        totalAmount: totalAmount || 500,
         paymentMethod: paymentMethod || "Credit Card",
         paymentStatus: paymentStatus || "Pending",
         paymentReferenceId: paymentReferenceId || null,
@@ -89,28 +76,27 @@ exports.createCustomer = async (req, res) => {
 
       await order.save();
 
-      res.status(201).json({
-        message: "Customer created successfully, and order added!",
-        customer,
-        order,
-      });
+      res.status(201).json({ message: "Customer created successfully!", customer, order });
     } catch (err) {
       console.error("Error creating customer:", err);
       res.status(500).json({ error: err.message });
     }
   });
 };
+
 // Get all customers
 exports.getAllCustomers = async (req, res) => {
   try {
     const customers = await Customer.find({})
       .populate("city state country hostName packages", "name packageName")
+      .populate("referenceBy", "firstName lastName")  // <-- populate referenceBy
       .sort({ createdAt: -1 });
     res.status(200).json(customers);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 };
+
 
 // Get a single customer by ID
 exports.getCustomerById = async (req, res) => {

@@ -42,6 +42,7 @@ const upload = multer({
   { name: "profilePhoto", maxCount: 1 },
   { name: "addressProof", maxCount: 1 },
   { name: "gstCertificate", maxCount: 1 },
+  { name: "joiningForm", maxCount: 1 },
 ]);
 
 module.exports = upload;

@@ -162,6 +162,8 @@ exports.loginWithEmail = async (req, res) => {
 
   try {
     const user = await User.findOne({ email, isDeleted: false });
+    console.log({user})
+    
     if (!user) return res.status(404).json({ message: "User not found" });
 
     const userId = new mongoose.Types.ObjectId(user._id);
